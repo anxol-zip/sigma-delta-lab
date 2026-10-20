@@ -1,0 +1,279 @@
+// Apartado 3 — Performance de algoritmos
+// Comparativa empirica de los algoritmos de grafos (Actividades 12 y 13) sobre grafos de
+// distinto tamaño, y analisis de complejidad de un programa en Python (Actividad 11).
+//
+// Dos paneles:
+//   Comparativa  -> por cada tamaño n: POST /grafos/sintetico y luego los 5 algoritmos
+//                   sobre ese grafo; junta tiempos, nodos y memoria en graficas y tabla
+//   Complejidad  -> POST /complejidad/peor-caso o /mejor-caso con un archivo .py
+//
+// Lo unico que se CALCULA aqui (y no en el backend) es la brecha del agente viajero
+// voraz contra el exacto; todo lo demas son valores que regreso el API.
+
+import { useState } from 'react'
+import { ALGORITMOS, ejecutarAlgoritmo } from '../algoritmos'
+import { enviar, subirArchivo } from '../api'
+import Barras from '../componentes/Barras'
+import Estado from '../componentes/Estado'
+import Panel from '../componentes/Panel'
+import { numero } from '../formato'
+import { useLlamada } from '../useLlamada'
+
+// Tamaños disponibles. 15 es el maximo del agente viajero exacto (MAX_NODOS_TSP_EXACTO)
+const TAMANOS = [5, 8, 10, 12, 15]
+// la serie (color) de cada algoritmo en las graficas: .serie-1 ... .serie-5 en App.css
+const SERIE = { greedy: 1, star: 2, dijkstra: 3, tsp: 4, 'tsp-voraz': 5 }
+
+function Comparativa() {
+  const [tamanos, setTamanos] = useState([5, 10, 15])          // los mismos de ALGORITMOS.md
+  const [densidad, setDensidad] = useState(1)                  // 1 = grafo completo
+  const [semilla, setSemilla] = useState(2026)                 // misma semilla = mismos grafos
+  const [logaritmica, setLogaritmica] = useState(true)
+  const [progreso, setProgreso] = useState('')                 // "Ejecutando A* con n = 10 (7 de 15)"
+  const llamada = useLlamada()
+
+  // checkbox: si el tamaño ya esta, se quita; si no, se agrega y se ordena la lista
+  function alternar(n) {
+    setTamanos((actuales) =>
+      actuales.includes(n) ? actuales.filter((t) => t !== n) : [...actuales, n].sort((a, b) => a - b))
+  }
+
+  // Todas las llamadas van en secuencia (una espera a la anterior), para que los tiempos
+  // medidos por el backend no se estorben entre si.
+  async function correr() {
+    await llamada.ejecutar(async () => {
+      const filas = []
+      const total = tamanos.length * ALGORITMOS.length
+      for (const n of tamanos) {
+        // 1. un grafo por tamaño
+        const { grafo } = await enviar('/grafos/sintetico', { nodos: n, densidad: Number(densidad), semilla: Number(semilla) })
+        const nodos = Object.keys(grafo)
+        // 2. el mismo problema para los 5: de A al ultimo nodo, sin limite de nodos
+        //    (limiteNodos = n deja a Greedy y A* visitar el grafo completo)
+        const problema = { grafo, origen: nodos[0], destino: nodos[nodos.length - 1], limiteNodos: n }
+        for (const a of ALGORITMOS) {
+          setProgreso(`Ejecutando ${a.nombre} con n = ${n} (${filas.length + 1} de ${total})`)
+          try {
+            // cada renglon guarda su n para poder agruparlo en las graficas
+            filas.push({ n, ...(await ejecutarAlgoritmo(a, problema)) })
+          } catch (error) {
+            filas.push({ n, id: a.id, algoritmo: a.nombre, error: error.message })
+          }
+        }
+      }
+      setProgreso('')
+      return filas
+    })
+  }
+
+  const filas = llamada.datos || []
+  const correctas = filas.filter((f) => !f.error)
+
+  // Convierte los renglones al formato que espera <Barras>: un grupo por tamaño y,
+  // dentro, una barra por algoritmo con el valor de la metrica pedida.
+  // ids (opcional) limita los algoritmos: la memoria en KB solo la mide la Actividad 13.
+  const grupos = (metrica, ids = null) =>
+    tamanos
+      .filter((n) => correctas.some((f) => f.n === n))
+      .map((n) => ({
+        nombre: `n = ${n}`,
+        barras: correctas
+          .filter((f) => f.n === n && (!ids || ids.includes(f.id)) && f[metrica] !== null)
+          .map((f) => ({ etiqueta: f.algoritmo, valor: f[metrica], serie: SERIE[f.id] })),
+      }))
+
+  // Que tan lejos queda la heuristica voraz del optimo del agente viajero:
+  //   brecha = (costo voraz - costo exacto) / costo exacto · 100 %
+  // 0 % = la voraz encontro el optimo. null si alguno de los dos no tuvo solucion.
+  const brecha = (n) => {
+    const exacto = correctas.find((f) => f.n === n && f.id === 'tsp')
+    const voraz = correctas.find((f) => f.n === n && f.id === 'tsp-voraz')
+    if (!exacto?.solucion || !voraz?.solucion) return null
+    return ((voraz.costo - exacto.costo) / exacto.costo) * 100
+  }
+
+  return (
+    <Panel titulo="Comparativa P vs NP vs heurística" actividad="Actividades 12 y 13"
+      endpoints={['POST /grafos/sintetico', 'POST /search/…', 'POST /grafos/…']}>
+      <p className="ayuda">
+        Genera un grafo sintético por tamaño (misma semilla = mismo grafo) y corre los cinco algoritmos
+        sobre él: camino más corto del primer nodo al último y agente viajero desde el primero.
+      </p>
+      <fieldset className="opciones">
+        <legend>Tamaños del grafo (nodos)</legend>
+        {TAMANOS.map((n) => (
+          <label key={n} className={tamanos.includes(n) ? 'opcion activa' : 'opcion'}>
+            <input type="checkbox" checked={tamanos.includes(n)} onChange={() => alternar(n)} /> {n}
+          </label>
+        ))}
+      </fieldset>
+      <div className="campos">
+        <label>Densidad (1 = completo)<input type="number" min="0" max="1" step="0.1" value={densidad} onChange={(e) => setDensidad(e.target.value)} /></label>
+        <label>Semilla<input type="number" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
+      </div>
+      <div className="botones">
+        {/* deshabilitado mientras corre, para no lanzar dos comparativas a la vez */}
+        <button type="button" className="primario" onClick={correr} disabled={tamanos.length === 0 || llamada.cargando}>
+          Ejecutar comparativa
+        </button>
+        <label className="interruptor">
+          <input type="checkbox" checked={logaritmica} onChange={(e) => setLogaritmica(e.target.checked)} />
+          Escala logarítmica
+        </label>
+      </div>
+      {/* aqui el progreso sustituye al "Procesando…" generico, por eso cargando={false} */}
+      {progreso && <p className="estado cargando" aria-live="polite">{progreso}…</p>}
+      <Estado cargando={false} error={llamada.error} />
+
+      {filas.length > 0 && (
+        <>
+          <div className="rejilla">
+            <Barras titulo="Tiempo de ejecución" unidad="ms" grupos={grupos('tiempo_ms')} logaritmica={logaritmica} />
+            <Barras titulo="Nodos visitados / recorridos" unidad="nodos" grupos={grupos('nodos')} logaritmica={logaritmica} />
+            <Barras titulo="Pico de memoria (Actividad 13)" unidad="KB" grupos={grupos('memoria_kb', ['dijkstra', 'tsp', 'tsp-voraz'])} logaritmica={false} />
+            <div className="nota">
+              <h4>Brecha del agente viajero voraz contra el exacto</h4>
+              <ul>
+                {tamanos.map((n) => {
+                  const b = brecha(n)
+                  return (
+                    <li key={n}>
+                      n = {n}: {b === null ? 'sin dato' : b === 0 ? 'encontró el óptimo (0 %)' : `${numero(b, 1)} % más caro que el óptimo`}
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="ayuda">
+                Dijkstra (P) crece como O((V + E) log V); el agente viajero exacto (NP-difícil) como O(n!).
+                La heurística voraz es polinómica, pero no garantiza el óptimo.
+              </p>
+            </div>
+          </div>
+          {/* todos los renglones, incluidos los que fallaron */}
+          <table className="tabla">
+            <caption>Resultados por tamaño y algoritmo</caption>
+            <thead>
+              <tr>
+                <th scope="col">n</th><th scope="col">Algoritmo</th><th scope="col">Clase</th><th scope="col">Complejidad</th>
+                <th scope="col">Costo</th><th scope="col">Nodos</th><th scope="col">Tiempo (ms)</th><th scope="col">Memoria</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={`${f.n}-${f.id}`}>
+                  <td>{f.n}</td>
+                  <th scope="row">{f.algoritmo}</th>
+                  {f.error
+                    ? <td colSpan="6" className="rechaza">✗ {f.error}</td>
+                    : (
+                      <>
+                        <td>{f.clase}</td>
+                        <td className="mono">{f.complejidad}</td>
+                        <td>{f.solucion ? numero(f.costo) : '✗ sin solución'}</td>
+                        <td>{f.nodos}</td>
+                        <td>{numero(f.tiempo_ms, 4)}</td>
+                        <td>{f.memoria}</td>
+                      </>
+                    )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </Panel>
+  )
+}
+
+// Programa precargado: una funcion O(n) (busqueda lineal) y una O(n^2) (dos for anidados),
+// para que el resultado del analizador se pueda comprobar a mano.
+const PROGRAMA_EJEMPLO = `def buscar(lista, objetivo):
+    for i in range(len(lista)):
+        if lista[i] == objetivo:
+            return i
+    return -1
+
+
+def suma_de_productos(lista):
+    n = len(lista)
+    total = 0
+    for i in range(n):
+        for j in range(n):
+            total += lista[i] * lista[j]
+    return total
+`
+
+function Complejidad() {
+  const [codigo, setCodigo] = useState(PROGRAMA_EJEMPLO)
+  const [nombre, setNombre] = useState('programa.py')
+  const llamada = useLlamada()
+
+  // Al subir un archivo, su contenido se carga en el textarea (se puede editar antes de
+  // mandarlo). archivo.text() lee el archivo en el navegador; aun no se envia nada.
+  async function cargarArchivo(e) {
+    const archivo = e.target.files[0]
+    if (!archivo) return
+    setNombre(archivo.name)
+    setCodigo(await archivo.text())
+  }
+
+  // El endpoint espera un ARCHIVO, no texto: se arma un File con lo que haya en el
+  // textarea y se manda como formulario (ver subirArchivo en api.js).
+  // caso = 'peor-caso' o 'mejor-caso'
+  function analizar(caso) {
+    const archivo = new File([codigo], nombre, { type: 'text/x-python' })
+    llamada.ejecutar(() => subirArchivo(`/complejidad/${caso}`, archivo))
+  }
+
+  // resultado = { nombre: 'programa_big_o.py', texto: '...programa anotado...' }
+  const resultado = llamada.datos
+  // URL temporal del navegador que apunta al texto anotado: la usa el boton "Descargar"
+  const enlace = resultado ? URL.createObjectURL(new Blob([resultado.texto], { type: 'text/x-python' })) : null
+
+  return (
+    <Panel titulo="Complejidad de un programa en Python" actividad="Actividad 11"
+      endpoints={['POST /complejidad/peor-caso', 'POST /complejidad/mejor-caso']}>
+      <div className="campos">
+        <label>Subir un archivo .py<input type="file" accept=".py,text/x-python" onChange={cargarArchivo} /></label>
+      </div>
+      {/* izquierda: el programa original;  derecha: el que regreso el backend */}
+      <div className="dos-columnas">
+        <label className="bloque">Programa ({nombre})
+          <textarea rows="16" spellCheck="false" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+        </label>
+        <div className="bloque">
+          <span className="rotulo">Programa anotado por el backend</span>
+          {resultado
+            ? <pre className="codigo">{resultado.texto}</pre>
+            : <p className="vacio-grande">Elige peor o mejor caso para ver la complejidad de cada línea.</p>}
+        </div>
+      </div>
+      <div className="botones">
+        <button type="button" className="primario" onClick={() => analizar('peor-caso')} disabled={!codigo.trim()}>
+          Peor caso — Big-O
+        </button>
+        <button type="button" className="primario" onClick={() => analizar('mejor-caso')} disabled={!codigo.trim()}>
+          Mejor caso — Big-Ω
+        </button>
+        {/* el atributo download hace que el enlace descargue el archivo en vez de abrirlo */}
+        {enlace && <a className="boton" href={enlace} download={resultado.nombre}>Descargar {resultado.nombre}</a>}
+      </div>
+      {/* p. ej. "El archivo no es un programa de Python valido (linea 3): ..." */}
+      <Estado cargando={llamada.cargando} error={llamada.error} />
+    </Panel>
+  )
+}
+
+// Componente del apartado: texto introductorio y los dos paneles
+export default function Performance() {
+  return (
+    <div className="apartado">
+      <p className="intro">
+        Evaluación del desempeño: el costo medido (tiempo, memoria, nodos) de algoritmos de clase P,
+        NP-difícil y heurísticos al crecer la entrada, y el análisis asintótico de un programa.
+      </p>
+      <Comparativa />
+      <Complejidad />
+    </div>
+  )
+}

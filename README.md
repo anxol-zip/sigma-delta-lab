@@ -1,4 +1,4 @@
-# Reto Integrador (Examen parcial #2) — Checkpoint 1: integración del backend
+# Reto Integrador (Examen parcial #2) — Checkpoint 2: integración del frontend
 
 **Materia:** Lenguajes de Computación · Otoño 2026
 
@@ -18,6 +18,11 @@ servicio todos los endpoints desarrollados en las actividades del periodo, a par
 Actividad 3: las operaciones sobre cadenas y lenguajes de las **Actividades 3 y 4**, los autómatas
 de la **Actividad 6**, el análisis de complejidad de la **Actividad 11**, la búsqueda informada de la
 **Actividad 12** y los algoritmos P, NP y con heurística de la **Actividad 13**.
+
+| Checkpoint | Qué se entregó |
+|---|---|
+| 1 | Backend consolidado (FastAPI, raíz del repo y `src/`) |
+| 2 | Frontend en **React + Vite** (`frontend/`): una pestaña por cada uno de los 3 apartados, con formularios, tablas, el dibujo del grafo y gráficas para evaluar el sistema. Ver [Frontend](#frontend-checkpoint-2) |
 
 ## Endpoints por apartado de la plataforma
 
@@ -75,6 +80,76 @@ Entra a `/docs` (p. ej. `http://127.0.0.1:8000/docs`), abre un endpoint, da clic
 elige un ejemplo del menú **Examples** (cuando lo tenga) y da clic en **Execute**. En `/` está la lista
 de todos los endpoints.
 
+### Frontend
+
+Requiere además [Node.js](https://nodejs.org/) 20 o más reciente. Con el backend corriendo en el
+puerto **8000** (`uv run fastapi dev`), en otra terminal:
+
+```bash
+cd frontend
+npm install              # solo la primera vez
+npm run dev              # interfaz en http://localhost:5173
+```
+
+## Frontend (Checkpoint 2)
+
+Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. Vite reenvía las
+llamadas a `/api/...` hacia `http://127.0.0.1:8000` (proxy en `frontend/vite.config.js`), así que el
+navegador ve un solo origen: **el backend no se modificó** y no necesita CORS. En el encabezado, un
+indicador dice si la API está en línea y cuántos endpoints expone.
+
+![Apartado 2 — Logística y optimización](docs/capturas/2-logistica.png)
+
+### Los 3 apartados
+
+| Pestaña | Componentes de la GUI | Endpoints que usa |
+|---|---|---|
+| **1. Lenguajes y reglas de validación** | Operaciones con cadenas ($xy$, $\{x, y\}$, $x^R$, $x^n$). Operaciones con lenguajes ($L \cup M$, $L \cap M$, $L - M$, $LM$, complemento, Kleene) precargadas con el ejercicio de la Actividad 3; el resultado se muestra como conjunto con su cardinalidad y se puede reutilizar como $L$ o $M$. Evaluador de autómatas: AFD, AFND y AFND-ε de ejemplo, tabla de transición editable (JSON) con vista previa como tabla, y por cada cadena el veredicto (✓/✗), el recorrido y el motivo | `GET /cadenas/…`, `POST /lenguajes/…`, `POST /afd/evaluar`, `POST /afn/evaluar` |
+| **2. Logística y optimización** | Grafo de trabajo: el de la Actividad 12 o uno sintético (nodos, densidad, pesos, semilla). Selector de algoritmo (Greedy, A\*, Dijkstra, agente viajero exacto y voraz), origen, destino y límite de nodos. El grafo se dibuja en SVG con la ruta resaltada y el orden de visita; tarjetas con costo, nodos, tiempo, memoria, clase y complejidad. Botón para comparar los 5 algoritmos sobre el mismo grafo | `POST /grafos/sintetico`, `POST /search/greedy`, `POST /search/star`, `POST /grafos/dijkstra`, `POST /grafos/tsp`, `POST /grafos/tsp-voraz` |
+| **3. Performance de algoritmos** | Comparativa P vs NP vs heurística: genera un grafo por tamaño (5, 8, 10, 12, 15 nodos, misma semilla) y corre los 5 algoritmos; gráficas de tiempo, nodos y memoria (con escala logarítmica opcional), tabla completa y brecha del agente viajero voraz contra el exacto. Análisis de complejidad: subir un `.py` (o editar el de ejemplo) y obtener el programa anotado en peor caso (Big-O) o mejor caso (Big-Ω), con descarga | `POST /grafos/…`, `POST /search/…`, `POST /complejidad/peor-caso`, `POST /complejidad/mejor-caso` |
+
+Cada panel indica de qué actividad viene y qué endpoint llama, y tiene un desplegable **Ver respuesta
+JSON del API** para comprobar que la interfaz muestra exactamente lo que regresó el backend. Los errores
+del backend (400 / 422, p. ej. un estado inicial que no existe o el agente viajero exacto con más de 15
+nodos) se muestran tal cual en el panel.
+
+### Decisiones de diseño (lo que se tomó de otras materias)
+
+- **Diseño de Software — React:** la interfaz es un árbol de componentes; los datos bajan por props
+  (`Grafo`, `Barras`, `Conjunto` solo dibujan lo que reciben) y cada panel guarda su propio estado con
+  `useState`. Las pestañas no se desmontan al cambiar de apartado, así no se pierde lo capturado.
+- **Interacción persona-máquina — WCAG (nivel AA):** contraste de texto ≥ 4.5:1; el color nunca es la
+  única información (✓ Aceptada / ✗ Rechazada con texto, la ruta del grafo con línea más gruesa y número
+  de visita); objetivos de clic de al menos 44 px; navegación con teclado (Tab y flechas entre pestañas,
+  foco visible); cada campo con su `<label>`; modo oscuro según el sistema.
+- **Gestalt:** cada herramienta vive en su propio panel (región común y proximidad); los botones de una
+  misma acción comparten estilo (similitud) y la acción principal va en color (figura-fondo).
+- **Heurísticas de Nielsen:** visibilidad del estado del sistema (API en línea, *Procesando…*, progreso de
+  la comparativa); prevención de errores (se deshabilitan los campos que la operación no usa, la tabla
+  de transición se valida antes de enviarla); reconocer antes que recordar (ejemplos del curso
+  precargados); mensajes de error en lenguaje claro, los mismos que da el backend.
+
+### Estructura del frontend
+
+```
+frontend/
+├── index.html, vite.config.js (proxy /api → :8000), package.json, eslint.config.js
+└── src/
+    ├── main.jsx, App.jsx, App.css   # encabezado, estado de la API, pestañas, estilos
+    ├── api.js                       # fetch al backend y lectura de errores de FastAPI
+    ├── useLlamada.js                # estado de una llamada: cargando, error, datos
+    ├── algoritmos.js                # los 5 algoritmos de grafos y un formato común de resultado
+    ├── formato.js                   # "λ, a, b" ↔ ["", "a", "b"] y formato de números
+    ├── componentes/                 # Panel, Estado, Respuesta, Conjunto, Grafo (SVG), Barras
+    └── apartados/                   # Lenguajes.jsx, Logistica.jsx, Performance.jsx
+```
+
+### Capturas
+
+| Lenguajes y reglas de validación | Performance de algoritmos |
+|---|---|
+| ![Apartado 1](docs/capturas/1-lenguajes.png) | ![Apartado 3](docs/capturas/3-performance.png) |
+
 ## Cadenas y lenguajes (Actividades 3 y 4)
 
 Las dos actividades implementaban casi las mismas operaciones con rutas ligeramente distintas. Aquí
@@ -125,6 +200,8 @@ CL_evaluacion_02/
 │   ├── complejidad/        # Actividad 11
 │   ├── busqueda/           # Actividad 12
 │   └── pnp/                # Actividad 13
+├── frontend/               # Checkpoint 2: interfaz React + Vite (ver arriba)
+├── docs/capturas/          # capturas de la interfaz usadas en este README
 ├── pyproject.toml, uv.lock # dependencias (uv)
 └── .python-version         # Python 3.14
 ```
