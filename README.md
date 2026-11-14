@@ -1,4 +1,12 @@
-# Reto Integrador (Examen parcial #2) — Checkpoint 2: integración del frontend
+# Sigma&Delta Lab
+
+Plataforma web para que estudiantes de nuevo ingreso experimenten con lenguajes formales, autómatas,
+búsqueda de rutas y complejidad algorítmica. Proyecto Integrador de Lenguajes de Computación
+(antes *Reto Integrador, Examen parcial #2*).
+
+- 📄 Resumen para Expo Ibero: [`docs/expo-ibero/`](docs/expo-ibero/resumen-sigma-delta-lab.md)
+  ([PDF](docs/expo-ibero/resumen-sigma-delta-lab.pdf) · [DOCX](docs/expo-ibero/resumen-sigma-delta-lab.docx))
+- 🛠️ Pendientes de la interfaz: [`docs/TODO.md`](docs/TODO.md)
 
 **Materia:** Lenguajes de Computación · Otoño 2026
 
