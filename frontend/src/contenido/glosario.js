@@ -91,17 +91,17 @@ export const glosario = {
   },
   "p": {
     "nombre": "P",
-    "definicion": "Problemas que se pueden resolver en tiempo polinómico respecto al tamaño de la entrada.",
+    "definicion": "Problemas que se pueden resolver con un tiempo que crece como una potencia fija del tamaño de la entrada.",
     "ejemplo": "Ejemplo: buscar un camino más corto con pesos no negativos."
   },
   "np": {
     "nombre": "NP",
-    "definicion": "Problemas de decisión cuyas respuestas afirmativas se pueden comprobar en tiempo polinómico.",
+    "definicion": "Preguntas de sí o no cuyas respuestas afirmativas se pueden comprobar con un tiempo que crece como una potencia fija del tamaño de la entrada.",
     "ejemplo": "Ejemplo: comprobar si una ruta dada visita todos los lugares y cuesta menos del límite."
   },
   "np-dificil": {
     "nombre": "NP-difícil",
-    "definicion": "Problemas al menos tan difíciles como cualquier problema de NP.",
+    "definicion": "Problemas capaces de representar cualquier problema de NP, por lo que resolverlos permitiría resolver también esos problemas.",
     "ejemplo": "Ejemplo: encontrar el recorrido óptimo que visita todos los lugares y vuelve."
   },
   "big-o": {

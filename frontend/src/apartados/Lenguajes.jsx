@@ -53,7 +53,7 @@ function Cadenas() {
     }
     // encodeURIComponent escapa caracteres que romperian la URL (espacios, /, #, ...)
     const ruta = op.ruta(encodeURIComponent(x), encodeURIComponent(y), n)
-    llamada.ejecutar(() => obtener(ruta))
+    llamada.ejecutar(() => obtener(ruta).then((datos) => ({ ...datos, operacion: op })))
   }
 
   // ?. = si datos es null, resultado queda undefined en vez de tronar
@@ -69,7 +69,7 @@ function Cadenas() {
       <button type="button" onClick={() => { setX('abc'); setY('ba'); setN(3) }}>Cargar ejemplo</button>
       <div className="botones">
         {OPERACIONES_CADENA.map((op) => (
-          <button key={op.id} type="button" onClick={() => ejecutar(op)}
+          <button key={op.id} type="button" onClick={() => ejecutar(op)} disabled={llamada.cargando}
             className={operacion?.id === op.id ? 'activo' : ''}>
             {op.nombre} <small className="simbolo">({op.simbolo})</small>
           </button>
@@ -78,7 +78,7 @@ function Cadenas() {
       <Estado cargando={llamada.cargando} error={llamada.error} />
       {resultado !== undefined && (
         <div className="resultado">
-          <span className="resultado-titulo">{operacion?.nombre} =</span>
+          <span className="resultado-titulo">{llamada.datos?.operacion.nombre} =</span>
           {/* "unir" regresa una lista ({x, y}); las demas, una sola cadena */}
           {Array.isArray(resultado)
             ? <Conjunto cadenas={resultado} />
@@ -118,13 +118,11 @@ function OperacionesLenguaje() {
 
   const usa = (campo) => operacion.usa.includes(campo)
 
-  const [operacionResultado, setOperacionResultado] = useState(null)
   function ejecutar() {
-    setOperacionResultado(operacion)
     // Se mandan siempre los 4 campos del modelo Lenguaje (src/lenguajes/esquemas.py);
     // cada endpoint del backend lee solo los que necesita.
     const cuerpo = { L: leerLista(L), M: leerLista(M), sigma: leerLista(sigma), k: Number(k) }
-    llamada.ejecutar(() => enviar(`/lenguajes/${operacion.id}`, cuerpo))
+    llamada.ejecutar(() => enviar(`/lenguajes/${operacion.id}`, cuerpo).then((datos) => ({ ...datos, operacion })))
   }
 
   // Para calcular M − L sin un endpoint extra: se intercambian L y M y se usa L − M
@@ -156,7 +154,7 @@ function OperacionesLenguaje() {
         <label>k<input type="number" min="0" max="6" value={k} disabled={!usa('k')} onChange={(e) => setK(e.target.value)} /></label>
       </div>
       <div className="botones">
-        <button type="button" className="primario" onClick={ejecutar}>Calcular: {nombresLenguaje[operacion.id]}</button>
+        <button type="button" className="primario" onClick={ejecutar} disabled={llamada.cargando}>Calcular: {nombresLenguaje[operacion.id]}</button>
         <button type="button" onClick={() => { setL('λ, a, b'); setM('b, aa'); setSigma('a, b'); setK(2) }}>Cargar ejemplo</button>
         <button type="button" onClick={intercambiar}>Intercambiar L ↔ M</button>
       </div>
@@ -164,7 +162,7 @@ function OperacionesLenguaje() {
       {resultado && (
         <>
           <div className="resultado">
-            <span className="resultado-titulo">{operacionResultado?.simbolo} =</span>
+            <span className="resultado-titulo">{llamada.datos?.operacion?.simbolo} =</span>
             <Conjunto cadenas={resultado} />
           </div>
           {/* El resultado se puede reutilizar como entrada de otra operacion,
@@ -173,8 +171,8 @@ function OperacionesLenguaje() {
             <button type="button" onClick={() => setL(escribirLista(resultado))}>Usar como L</button>
             <button type="button" onClick={() => setM(escribirLista(resultado))}>Usar como M</button>
           </div>
-          <Explicacion>{explicarLenguaje(operacionResultado?.id, resultado.length)}</Explicacion>
-          <Respuesta datos={llamada.datos} />
+          <Explicacion>{explicarLenguaje(llamada.datos?.operacion?.id, resultado.length)}</Explicacion>
+          <Respuesta datos={llamada.datos && { resultado: llamada.datos.resultado }} />
         </>
       )}
     </Panel>
@@ -334,23 +332,23 @@ function Automatas() {
         <label>Estado inicial<input value={inicial} onChange={(e) => setInicial(e.target.value)} /></label>
         <label>Estados finales<input value={finales} onChange={(e) => setFinales(e.target.value)} /></label>
       </div>
-      <p className="ayuda">{lenguajes.tabla}</p>
+      <p className="ayuda">{tecnico ? lenguajes.tabla : lenguajes.tablaPrincipiante}</p>
       <button type="button" onClick={() => cargarEjemplo(ejemplo)}>Cargar ejemplo</button>
       {tabla && <DibujoAutomata tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
       <div className="dos-columnas">
         {/* izquierda: el JSON editable;  derecha: la misma tabla dibujada */}
-        <label className="bloque">Tabla de transición (JSON)
+        {tecnico && <label className="bloque">Tabla de transición (JSON)
           <textarea rows="9" spellCheck="false" value={tablaTexto} onChange={(e) => setTablaTexto(e.target.value)}
             aria-invalid={errorTabla ? 'true' : 'false'} />
           {errorTabla && <span className="estado error">✗ {errorTabla}</span>}
-        </label>
+        </label>}
         {tabla && <TablaTransicion tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
       </div>
       <label className="bloque">Cadenas a evaluar (separadas por coma, λ = vacía)
         <input value={cadenas} onChange={(e) => setCadenas(e.target.value)} />
       </label>
       <div className="botones">
-        <button type="button" className="primario" onClick={evaluar} disabled={!tabla}>Evaluar cadenas</button>
+        <button type="button" className="primario" onClick={evaluar} disabled={!tabla || llamada.cargando}>Evaluar cadenas</button>
       </div>
       {/* errores del backend, p. ej. "El estado inicial 'q9' no aparece en el automata." */}
       <Estado cargando={llamada.cargando} error={llamada.error} />

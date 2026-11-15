@@ -31,7 +31,7 @@
     --texto: #e9ecf1;
     --texto-suave: #a9b1bd;
     --borde: #353b45;
-    --primario: #e04a62;
+    --primario: #ff6b81;
     --primario-texto: #14171c;
     --primario-suave: #3a1d24;
     --acento: #7fb0f0;
@@ -328,7 +328,7 @@ button.primario .simbolo { color: inherit; }
 .rechaza { color: var(--mal); font-weight: 700; }
 .panel:has(.tabla) { overflow-x: auto; }
 
-.respuesta summary { cursor: pointer; color: var(--acento); font-size: 0.85rem; font-weight: 600; min-height: 32px; }
+.respuesta summary { cursor: pointer; color: var(--acento); font-size: 0.85rem; font-weight: 600; min-height: 44px; }
 .respuesta pre, .codigo {
   margin: 6px 0 0;
   max-height: 360px;
@@ -385,9 +385,9 @@ button.primario .simbolo { color: inherit; }
 .nodo circle { fill: var(--superficie); stroke: var(--texto-suave); stroke-width: 2; }
 .nodo .nombre { font-size: 14px; font-weight: 700; fill: var(--texto); text-anchor: middle; dominant-baseline: central; }
 .nodo.origen > circle { fill: var(--acento); stroke: var(--acento); }
-.nodo.origen > .nombre { fill: var(--superficie); }
+.nodo.origen > .nombre { fill: var(--primario-texto); }
 .nodo.destino > circle { fill: var(--primario); stroke: var(--primario); }
-.nodo.destino > .nombre { fill: var(--superficie); }
+.nodo.destino > .nombre { fill: var(--primario-texto); }
 .nodo.en-ruta > circle { stroke: var(--ruta); stroke-width: 3.5; }
 .nodo.visitado > circle { fill: var(--visitado); }
 .orden circle { fill: var(--texto); stroke: none; }

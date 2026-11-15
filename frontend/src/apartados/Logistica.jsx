@@ -18,13 +18,17 @@ import Panel from '../componentes/Panel'
 import Respuesta from '../componentes/Respuesta'
 import { numero } from '../formato'
 import { useLlamada } from '../useLlamada'
+import Introduccion from '../componentes/Introduccion'
+import Explicacion from '../componentes/Explicacion'
+import { logistica, lugaresPuebla, explicarRuta } from '../contenido/logistica'
+import { useModoTecnico } from '../contextos/ModoTecnicoContext'
 
 // Tarjetas con las metricas de un resultado ya normalizado (ver normalizar() en algoritmos.js).
 // <dl> = lista de definiciones: <dt> es el nombre de la metrica y <dd> su valor.
-function Metricas({ r }) {
+function Metricas({ r, nombre }) {
   return (
     <dl className="metricas">
-      <div><dt>Ruta</dt><dd className="mono">{r.solucion ? r.ruta.join(' → ') : '✗ Sin solución'}</dd></div>
+      <div><dt>Ruta</dt><dd className="mono">{r.solucion ? r.ruta.map(nombre).join(' → ') : '✗ Sin solución'}</dd></div>
       <div><dt>Costo</dt><dd>{numero(r.costo)}</dd></div>
       <div><dt>Nodos visitados</dt><dd>{r.nodos}</dd></div>
       <div><dt>Tiempo</dt><dd>{numero(r.tiempo_ms, 4)} ms</dd></div>
@@ -37,6 +41,7 @@ function Metricas({ r }) {
 }
 
 export default function Logistica() {
+  const tecnico = useModoTecnico()
   // --- panel 1: el grafo con el que se trabaja
   const [fuente, setFuente] = useState('a12')                  // 'a12' o 'sintetico'
   const [grafo, setGrafo] = useState(GRAFO_A12)
@@ -61,6 +66,7 @@ export default function Logistica() {
 
   const nodos = Object.keys(grafo)
   const algoritmo = porId(algoritmoId)
+  const nombre = (n) => grafo === GRAFO_A12 ? `${n}: ${lugaresPuebla[n] || n}` : n
 
   // Al cambiar de grafo, los resultados anteriores ya no aplican: se borran, y origen y
   // destino se reinician al primer y al ultimo nodo (como A -> J en la Actividad 12).
@@ -123,11 +129,10 @@ export default function Logistica() {
 
   return (
     <div className="apartado">
-      <p className="intro">
-        Optimización de rutas sobre un grafo ponderado: encontrar el camino más corto entre dos
-        puntos (Greedy, A*, Dijkstra) o el recorrido más barato que visita todos los puntos y regresa al
-        origen (agente viajero exacto y voraz).
-      </p>
+      <Introduccion contenido={logistica} terminos={['grafo', 'nodo', 'arista', 'peso', 'heuristica']} />
+      <p className="ayuda">{logistica.comparacion}</p>
+      <p className="ayuda">{logistica.gps}</p>
+      <p className="ayuda">{logistica.viajero}</p>
       {/* dos columnas: controles (paneles 1 y 2) a la izquierda, resultado a la derecha */}
       <div className="rejilla rejilla-logistica">
         <div className="columna">
@@ -135,13 +140,13 @@ export default function Logistica() {
             <fieldset className="opciones">
               <legend>Fuente</legend>
               <label className={fuente === 'a12' ? 'opcion activa' : 'opcion'}>
-                <input type="radio" name="fuente" checked={fuente === 'a12'} onChange={usarA12} />
-                Grafo de la Actividad 12
+                <input type="radio" name="fuente" checked={fuente === 'a12'} disabled={corrida.cargando || generacion.cargando} onChange={usarA12} />
+                Mapa de ejemplo: Puebla
               </label>
               {/* elegir "sintetico" solo muestra el formulario; el grafo cambia al dar "Generar" */}
               <label className={fuente === 'sintetico' ? 'opcion activa' : 'opcion'}>
-                <input type="radio" name="fuente" checked={fuente === 'sintetico'} onChange={() => setFuente('sintetico')} />
-                Grafo sintético
+                <input type="radio" name="fuente" checked={fuente === 'sintetico'} disabled={corrida.cargando || generacion.cargando} onChange={() => setFuente('sintetico')} />
+                Crear un mapa de prueba
               </label>
             </fieldset>
             {fuente === 'sintetico' && (
@@ -155,12 +160,12 @@ export default function Logistica() {
                   <label>Semilla (vacía = azar)<input type="number" value={param.semilla} onChange={actualizar('semilla')} /></label>
                 </div>
                 <div className="botones">
-                  <button type="button" className="primario" onClick={generar}>Generar grafo</button>
+                  <button type="button" className="primario" onClick={generar} disabled={corrida.cargando || generacion.cargando}>Generar grafo</button>
                 </div>
                 <Estado cargando={generacion.cargando} error={generacion.error} />
               </>
             )}
-            <p className="ayuda">{infoGrafo}</p>
+            <p className="ayuda">{grafo === GRAFO_A12 ? logistica.mapa : infoGrafo}</p><button type="button" onClick={usarA12} disabled={corrida.cargando || generacion.cargando}>Cargar ejemplo</button>
           </Panel>
 
           <Panel titulo="2. Algoritmo" actividad="Actividades 12 y 13" endpoints={['POST /search/…', 'POST /grafos/…']}>
@@ -169,20 +174,20 @@ export default function Logistica() {
               {ALGORITMOS.map((a) => (
                 <label key={a.id} className={algoritmoId === a.id ? 'opcion activa' : 'opcion'}>
                   <input type="radio" name="algoritmo" checked={algoritmoId === a.id} onChange={() => setAlgoritmoId(a.id)} />
-                  {a.nombre} <span className="etiqueta">{a.actividad}</span>
+                  {a.nombre} {tecnico && <span className="etiqueta">{a.actividad}</span>}
                 </label>
               ))}
             </fieldset>
             {/* destino y limite se deshabilitan cuando el algoritmo no los usa */}
             <div className="campos">
               <label>Origen
-                <select value={origen} onChange={(e) => setOrigen(e.target.value)}>
-                  {nodos.map((n) => <option key={n}>{n}</option>)}
+                <select value={origen} disabled={corrida.cargando || generacion.cargando} onChange={(e) => { setOrigen(e.target.value); setSeleccion(null); setComparacion([]) }}>
+                  {nodos.map((n) => <option key={n} value={n}>{nombre(n)}</option>)}
                 </select>
               </label>
               <label>Destino
-                <select value={destino} disabled={!algoritmo.destino} onChange={(e) => setDestino(e.target.value)}>
-                  {nodos.map((n) => <option key={n}>{n}</option>)}
+                <select value={destino} disabled={!algoritmo.destino || corrida.cargando || generacion.cargando} onChange={(e) => { setDestino(e.target.value); setSeleccion(null); setComparacion([]) }}>
+                  {nodos.map((n) => <option key={n} value={n}>{nombre(n)}</option>)}
                 </select>
               </label>
               <label>Límite de nodos
@@ -190,10 +195,10 @@ export default function Logistica() {
                   onChange={(e) => setLimiteNodos(e.target.value)} />
               </label>
             </div>
-            {!algoritmo.destino && <p className="ayuda">El agente viajero sale del origen, visita todos los nodos y regresa.</p>}
+            {!algoritmo.destino && <p className="ayuda">{logistica.viajero}</p>}
             <div className="botones">
-              <button type="button" className="primario" onClick={ejecutar}>Ejecutar {algoritmo.nombre}</button>
-              <button type="button" onClick={compararTodos}>Comparar los 5 algoritmos</button>
+              <button type="button" className="primario" onClick={ejecutar} disabled={corrida.cargando || generacion.cargando}>Ejecutar {algoritmo.nombre}</button>
+              <button type="button" onClick={compararTodos} disabled={corrida.cargando || generacion.cargando}>Comparar los 5 algoritmos</button>
             </div>
             <Estado cargando={corrida.cargando} error={corrida.error} />
           </Panel>
@@ -202,15 +207,18 @@ export default function Logistica() {
         <Panel titulo="3. Resultado" actividad={seleccion ? seleccion.algoritmo : 'Grafo actual'}>
           {/* Sin resultado se dibuja solo el grafo. Para el agente viajero no se marca
               destino, porque el recorrido regresa al origen. */}
-          <Grafo grafo={grafo} ruta={seleccion?.ruta || []} orden={seleccion?.orden || []}
+          <p className="ayuda">{logistica.leyenda}</p>
+          <Grafo etiquetas={grafo === GRAFO_A12 ? lugaresPuebla : {}} grafo={grafo} ruta={seleccion?.ruta || []} orden={seleccion?.orden || []}
             origen={origen} destino={seleccion && !porId(seleccion.id).destino ? null : destino} />
           {seleccion && (
             <>
-              <Metricas r={seleccion} />
+              <Metricas r={seleccion} nombre={nombre} /><Explicacion>{explicarRuta(seleccion, nombre)}</Explicacion>
               <Respuesta datos={seleccion.crudo} />
             </>
           )}
           {comparacion.length > 0 && (
+            <>
+            <Explicacion>{comparacion.filter((r) => !r.error).map((r) => <p key={r.id}>{explicarRuta(r, nombre)}</p>)}<p>{logistica.comparacion}</p></Explicacion>
             <table className="tabla">
               <caption>Comparación sobre el mismo grafo (origen {origen}, destino {destino} para los de camino)</caption>
               <thead>
@@ -228,7 +236,7 @@ export default function Logistica() {
                       ? <td colSpan="5" className="rechaza">✗ {r.error}</td>
                       : (
                         <>
-                          <td className="mono">{r.solucion ? r.ruta.join('→') : '✗ sin solución'}</td>
+                          <td className="mono">{r.solucion ? r.ruta.map(nombre).join(' → ') : '✗ sin solución'}</td>
                           <td>{numero(r.costo)}</td>
                           <td>{r.nodos}</td>
                           <td>{numero(r.tiempo_ms, 4)}</td>
@@ -239,7 +247,7 @@ export default function Logistica() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></>
           )}
         </Panel>
       </div>

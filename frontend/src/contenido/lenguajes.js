@@ -5,6 +5,7 @@ export const lenguajes = {
   lista: 'Separa las palabras con comas. λ representa una palabra sin ninguna letra; no es un espacio.',
   kleene: 'Repetir permite pegar cero o más palabras de L. Incluye λ porque repetir cero veces deja la palabra vacía. Aquí se limita a k repeticiones para evitar una lista infinita.',
   automata: 'Un autómata es una máquina de reglas: empieza en un estado y cambia al leer cada letra. Un AFD sigue un único camino. Un AFND puede seguir varios: acepta si al menos uno termina en un estado final. Una transición ε cambia de estado sin leer una letra.',
+  tablaPrincipiante: 'Carga un ejemplo y observa las reglas en la tabla: cada fila es un estado y cada columna indica qué pasa al leer una letra. En modo técnico puedes editar las reglas.',
   tabla: 'Puedes editar las reglas en la tabla JSON. Cada fila es un estado y cada letra indica a qué estado ir. También puedes empezar con Cargar ejemplo.',
   errorCadena: 'Escribe al menos una letra en x y, si vas a juntar dos palabras, también en y.',
   errorTabla: 'Revisa la tabla: cada estado debe tener un objeto de símbolos y destinos. Carga un ejemplo para ver el formato.',
@@ -21,3 +22,11 @@ export const explicarLenguaje = (op, cantidad) => ({
 export const explicarCadena = (resultado) => Array.isArray(resultado)
   ? `Se reunieron las palabras sin repetir: quedaron ${resultado.length}.`
   : `La palabra obtenida es ${resultado === '' ? 'λ (sin letras)' : `“${resultado}”`}; tiene ${[...resultado].length} símbolos.`
+export const recorridoAutomata = {
+  leyenda: '→ estado inicial · doble círculo: estado final · círculo grueso: estado activo. Las flechas indican qué letra cambia el estado; ε no lee ninguna.',
+  paso: (paso, total) => `Paso ${paso} de ${total} registrados.`,
+  inicio: (activos) => `Antes de leer: estados activos ${activos.join(', ') || 'ninguno'}.`,
+  lectura: (actual) => `Leyó “${actual.simbolo}” y pasó de ${actual.origen.join(', ') || 'ninguno'} a ${actual.destino.join(', ') || 'ningún estado'}.`,
+  veredicto: (r) => `“${r.cadena}” se ${r.aceptada ? 'aceptó' : 'rechazó'}. ${r.motivo}`,
+  detalle: (datos, r, cantidad) => `Se registraron ${cantidad} pasos de lectura. ${datos.tipo === 'AFD' ? `Estado final reportado: ${r.estado_final_alcanzado ?? 'lectura detenida antes de terminar'}.` : `Estados alcanzables al terminar: ${r.configuracion_final.join(', ') || 'ninguno'}.`}`,
+}

@@ -18,6 +18,10 @@ import Estado from '../componentes/Estado'
 import Panel from '../componentes/Panel'
 import { numero } from '../formato'
 import { useLlamada } from '../useLlamada'
+import Introduccion from '../componentes/Introduccion'
+import Explicacion from '../componentes/Explicacion'
+import Termino from '../componentes/Termino'
+import { desempeno, explicarComparativa } from '../contenido/desempeno'
 
 // Tamaños disponibles. 15 es el maximo del agente viajero exacto (MAX_NODOS_TSP_EXACTO)
 const TAMANOS = [5, 8, 10, 12, 15]
@@ -73,7 +77,7 @@ function Comparativa() {
   // dentro, una barra por algoritmo con el valor de la metrica pedida.
   // ids (opcional) limita los algoritmos: la memoria en KB solo la mide la Actividad 13.
   const grupos = (metrica, ids = null) =>
-    tamanos
+    [...new Set(filas.map((f) => f.n))]
       .filter((n) => correctas.some((f) => f.n === n))
       .map((n) => ({
         nombre: `n = ${n}`,
@@ -89,16 +93,14 @@ function Comparativa() {
     const exacto = correctas.find((f) => f.n === n && f.id === 'tsp')
     const voraz = correctas.find((f) => f.n === n && f.id === 'tsp-voraz')
     if (!exacto?.solucion || !voraz?.solucion) return null
+    if (exacto.costo === 0) return voraz.costo === 0 ? 0 : null
     return ((voraz.costo - exacto.costo) / exacto.costo) * 100
   }
 
   return (
     <Panel titulo="Comparativa P vs NP vs heurística" actividad="Actividades 12 y 13"
       endpoints={['POST /grafos/sintetico', 'POST /search/…', 'POST /grafos/…']}>
-      <p className="ayuda">
-        Genera un grafo sintético por tamaño (misma semilla = mismo grafo) y corre los cinco algoritmos
-        sobre él: camino más corto del primer nodo al último y agente viajero desde el primero.
-      </p>
+      <p className="ayuda">{desempeno.comparativa}</p><p className="ayuda">{desempeno.clases}</p>
       <fieldset className="opciones">
         <legend>Tamaños del grafo (nodos)</legend>
         {TAMANOS.map((n) => (
@@ -121,12 +123,16 @@ function Comparativa() {
           Escala logarítmica
         </label>
       </div>
+      <p className="ayuda">{desempeno.escala}</p>
+      {tamanos.includes(15) && <p className="ayuda">{desempeno.espera}</p>}
+      <button type="button" disabled={llamada.cargando} onClick={() => { setTamanos([5]); setDensidad(1); setSemilla(2026) }}>Cargar ejemplo</button>
       {/* aqui el progreso sustituye al "Procesando…" generico, por eso cargando={false} */}
       {progreso && <p className="estado cargando" aria-live="polite">{progreso}…</p>}
       <Estado cargando={false} error={llamada.error} />
 
       {filas.length > 0 && (
         <>
+          <Explicacion>{explicarComparativa(filas)}<p>{desempeno.alcance}</p></Explicacion>
           <div className="rejilla">
             <Barras titulo="Tiempo de ejecución" unidad="ms" grupos={grupos('tiempo_ms')} logaritmica={logaritmica} />
             <Barras titulo="Nodos visitados / recorridos" unidad="nodos" grupos={grupos('nodos')} logaritmica={logaritmica} />
@@ -134,7 +140,7 @@ function Comparativa() {
             <div className="nota">
               <h4>Brecha del agente viajero voraz contra el exacto</h4>
               <ul>
-                {tamanos.map((n) => {
+                {[...new Set(filas.map((f) => f.n))].map((n) => {
                   const b = brecha(n)
                   return (
                     <li key={n}>
@@ -143,10 +149,7 @@ function Comparativa() {
                   )
                 })}
               </ul>
-              <p className="ayuda">
-                Dijkstra (P) crece como O((V + E) log V); el agente viajero exacto (NP-difícil) como O(n!).
-                La heurística voraz es polinómica, pero no garantiza el óptimo.
-              </p>
+              <p className="ayuda">{desempeno.alcance}</p>
             </div>
           </div>
           {/* todos los renglones, incluidos los que fallaron */}
@@ -228,11 +231,14 @@ function Complejidad() {
   // resultado = { nombre: 'programa_big_o.py', texto: '...programa anotado...' }
   const resultado = llamada.datos
   // URL temporal del navegador que apunta al texto anotado: la usa el boton "Descargar"
-  const enlace = resultado ? URL.createObjectURL(new Blob([resultado.texto], { type: 'text/x-python' })) : null
+  const enlace = resultado ? `data:text/x-python;charset=utf-8,${encodeURIComponent(resultado.texto)}` : null
 
   return (
     <Panel titulo="Complejidad de un programa en Python" actividad="Actividad 11"
       endpoints={['POST /complejidad/peor-caso', 'POST /complejidad/mejor-caso']}>
+      <p className="ayuda">{desempeno.complejidad}</p>
+      <div className="terminos"><Termino id="big-o" /><Termino id="big-omega" /></div>
+      <div className="botones"><button type="button" onClick={() => { setCodigo(PROGRAMA_EJEMPLO); setNombre('programa.py') }}>Cargar ejemplo</button><a className="boton" href={`data:text/x-python;charset=utf-8,${encodeURIComponent(PROGRAMA_EJEMPLO)}`} download="ejemplo.py">Descargar ejemplo .py</a></div>
       <div className="campos">
         <label>Subir un archivo .py<input type="file" accept=".py,text/x-python" onChange={cargarArchivo} /></label>
       </div>
@@ -245,7 +251,7 @@ function Complejidad() {
           <span className="rotulo">Programa anotado por el backend</span>
           {resultado
             ? <pre className="codigo">{resultado.texto}</pre>
-            : <p className="vacio-grande">Elige peor o mejor caso para ver la complejidad de cada línea.</p>}
+            : <p className="vacio-grande">{desempeno.sinResultado}</p>}
         </div>
       </div>
       <div className="botones">
@@ -268,10 +274,7 @@ function Complejidad() {
 export default function Performance() {
   return (
     <div className="apartado">
-      <p className="intro">
-        Evaluación del desempeño: el costo medido (tiempo, memoria, nodos) de algoritmos de clase P,
-        NP-difícil y heurísticos al crecer la entrada, y el análisis asintótico de un programa.
-      </p>
+      <Introduccion contenido={desempeno} terminos={['p', 'np', 'np-dificil', 'heuristica', 'big-o', 'big-omega']} />
       <Comparativa />
       <Complejidad />
     </div>
