@@ -1,0 +1,15 @@
+export const desempeno = {
+  aprender: 'Observa cuánto tiempo y memoria necesitan distintos métodos al aumentar los lugares del mapa.',
+  uso: 'Esto ayuda a elegir un método que siga siendo útil cuando crecen los pedidos o los datos.',
+  pasos: ['Empieza seleccionando 5 nodos y pulsa Ejecutar comparativa.', 'Prueba un tamaño mayor y observa las barras y los valores.', 'En el programa de ejemplo, compara peor y mejor caso.'],
+  comparativa: 'Se genera un mapa por tamaño y se ejecutan los cinco métodos sobre él. La misma semilla permite repetir el mapa. Los tiempos pueden variar entre ejecuciones.',
+  clases: 'Comprobar una solución puede ser fácil aunque encontrarla resulte difícil: como revisar un rompecabezas terminado frente a resolverlo. P agrupa problemas con métodos polinómicos; NP, problemas cuyas respuestas se pueden comprobar en tiempo polinómico. No se sabe si P = NP. Encontrar la mejor ruta del viajero es NP-difícil.',
+  escala: 'La escala logarítmica comprime las diferencias grandes para que se vean las barras pequeñas. Aquí se usa log10(1 + valor), que también permite mostrar ceros; el número junto a cada barra conserva el valor real.',
+  espera: 'Con 15 lugares, esto puede tardar unos segundos. Espera a que termine antes de empezar otra comparación.',
+  complejidad: 'En una búsqueda, el mejor caso ocurre si encuentras lo que buscas al principio; el peor, si debes revisar todo. Big-O expresa una cota superior y Big-Ω una cota inferior. Aquí el analizador aplica esas cotas al peor o mejor caso del código. Es una estimación estática: no ejecuta el programa.',
+  alcance: 'Los tres métodos de camino y los dos viajeros resuelven tareas distintas. Las mediciones muestran esta ejecución; no prueban por sí solas una clase de complejidad.',
+}
+export const explicarComparativa = (filas) => {
+  const correctas = filas.filter((f) => !f.error)
+  return `Se completaron ${correctas.length} de ${filas.length} cálculos. ${correctas.map((f) => `Con ${f.n} lugares, ${f.algoritmo} reportó ${f.nodos} nodos y ${f.tiempo_ms} ms`).join('; ')}. Las clases describen cómo crece el problema, no se deducen de una sola medición.`
+}
