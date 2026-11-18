@@ -6,7 +6,7 @@
 //   OperacionesLenguaje  -> POST /lenguajes/union|interseccion|diferencia|concatenar|complemento|kleene
 //   Automatas            -> POST /afd/evaluar  o  POST /afn/evaluar
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { enviar, obtener } from '../api'
 import Conjunto from '../componentes/Conjunto'
 import Estado from '../componentes/Estado'
@@ -146,12 +146,15 @@ function OperacionesLenguaje() {
           </label>
         ))}
       </fieldset>
-      <p className="ayuda">{lenguajes.lista}</p><p className="ayuda">{lenguajes.kleene}</p>
+      {/* ayuda contextual: la general de listas y, si aplica, la de la operación elegida */}
+      <p className="ayuda">{lenguajes.lista}</p>
+      {operacion.id === 'kleene' && <p className="ayuda">{lenguajes.kleene}</p>}
+      {operacion.id === 'complemento' && <p className="ayuda">{lenguajes.complemento}</p>}
       <div className="campos">
         <label>Lenguaje L — palabras separadas por comas (ej. a, ab, λ)<input placeholder="a, ab, λ" value={L} onChange={(e) => setL(e.target.value)} /></label>
         <label>Lenguaje M (ej. b, aa)<input placeholder="b, aa" value={M} disabled={!usa('M')} onChange={(e) => setM(e.target.value)} /></label>
-        <label>Alfabeto Σ<input value={sigma} disabled={!usa('sigma')} onChange={(e) => setSigma(e.target.value)} /></label>
-        <label>k<input type="number" min="0" max="6" value={k} disabled={!usa('k')} onChange={(e) => setK(e.target.value)} /></label>
+        <label>{lenguajes.etiquetaSigma}<input value={sigma} disabled={!usa('sigma')} onChange={(e) => setSigma(e.target.value)} /></label>
+        <label>{lenguajes.etiquetaK[operacion.id] ?? 'k (solo para complemento y repetir)'}<input type="number" min="0" max="6" value={k} disabled={!usa('k')} onChange={(e) => setK(e.target.value)} /></label>
       </div>
       <div className="botones">
         <button type="button" className="primario" onClick={ejecutar} disabled={llamada.cargando}>Calcular: {nombresLenguaje[operacion.id]}</button>
@@ -268,6 +271,17 @@ function Automatas() {
   const [tablaTexto, setTablaTexto] = useState(JSON.stringify(EJEMPLOS_AUTOMATA.afd.tabla, null, 2))
   const [cadenas, setCadenas] = useState(EJEMPLOS_AUTOMATA.afd.cadenas)
   const llamada = useLlamada()
+  // palabra que se muestra en el recorrido paso a paso (índice en datos.resultados)
+  const [verIndice, setVerIndice] = useState(0)
+  // firma de lo que se evaluó: si el usuario cambia algo después, el resultado en
+  // pantalla ya no corresponde y se le avisa (Nielsen #1, visibilidad del estado)
+  const [evaluadoCon, setEvaluadoCon] = useState(null)
+  const firma = JSON.stringify([tipo, inicial, finales, tablaTexto, cadenas])
+  const recorrido = useRef(null)
+  function verPasoAPaso(i) {
+    setVerIndice(i)
+    recorrido.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   // al elegir un ejemplo se llenan todos los campos con sus valores
   function cargarEjemplo(id) {
@@ -309,10 +323,13 @@ function Automatas() {
       tabla_transicion: tabla,
       cadenas: leerLista(cadenas),
     }
+    setVerIndice(0)
+    setEvaluadoCon(firma)
     llamada.ejecutar(() => enviar(`/${tipo}/evaluar`, cuerpo))
   }
 
   const datos = llamada.datos
+  const desactualizado = Boolean(datos) && evaluadoCon !== firma
 
   return (
     <Panel titulo="Autómatas finitos: AFD y AFND" actividad="Actividad 6" endpoints={['POST /afd/evaluar', 'POST /afn/evaluar']}>
@@ -334,7 +351,9 @@ function Automatas() {
       </div>
       <p className="ayuda">{tecnico ? lenguajes.tabla : lenguajes.tablaPrincipiante}</p>
       <button type="button" onClick={() => cargarEjemplo(ejemplo)}>Cargar ejemplo</button>
-      {tabla && <DibujoAutomata tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
+      {/* un solo dibujo a la vez: antes de evaluar (o si el autómata cambió) se ve aquí;
+          después, el del recorrido paso a paso, que es el mismo con el estado activo */}
+      {tabla && (!datos || desactualizado) && <DibujoAutomata tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
       <div className="dos-columnas">
         {/* izquierda: el JSON editable;  derecha: la misma tabla dibujada */}
         {tecnico && <label className="bloque">Tabla de transición (JSON)
@@ -352,19 +371,20 @@ function Automatas() {
       </div>
       {/* errores del backend, p. ej. "El estado inicial 'q9' no aparece en el automata." */}
       <Estado cargando={llamada.cargando} error={llamada.error} />
+      {desactualizado && <p className="estado aviso" role="status">{lenguajes.desactualizado}</p>}
       {datos && (
-        <>
+        <div className={desactualizado ? 'columna desactualizado' : 'columna'}>
           {/* lo que el backend dedujo del automata: tipo, Q y Σ */}
           {tecnico && <p className="ayuda">
             <strong>{datos.tipo}</strong> · {datos.definicion_formal} · Q = {'{'}{datos.estados_totales.join(', ')}{'}'} ·
             Σ = {'{'}{datos.alfabeto.join(', ')}{'}'}
           </p>}
-          <table className="tabla">
+          <div className="tabla-scroll"><table className="tabla">
             <caption>
               Resultado: {datos.resumen.aceptadas.length} aceptadas, {datos.resumen.rechazadas.length} rechazadas
             </caption>
             <thead>
-              <tr><th scope="col">Cadena</th><th scope="col">Veredicto</th><th scope="col">Recorrido</th><th scope="col">Motivo</th></tr>
+              <tr><th scope="col">Cadena</th><th scope="col">Veredicto</th><th scope="col">Recorrido</th><th scope="col">Motivo</th><th scope="col"><span className="solo-lector">Recorrido</span></th></tr>
             </thead>
             <tbody>
               {datos.resultados.map((r, i) => {
@@ -373,20 +393,23 @@ function Automatas() {
                 const nt = r.notacion_transicion
                 const recorrido = nt.recorrido ?? nt.camino_de_aceptacion ?? (nt.pasos || []).map(String).join(' · ')
                 return (
-                  <tr key={i}>
+                  <tr key={i} className={verIndice === i ? 'seleccionada' : undefined}>
                     <td className="mono">{r.cadena}</td>
                     {/* ✓ / ✗ + texto: el veredicto no depende solo del color verde o rojo */}
                     <td className={r.aceptada ? 'acepta' : 'rechaza'}>{r.aceptada ? '✓ Aceptada' : '✗ Rechazada'}</td>
                     <td className="mono">{recorrido || '—'}</td>
                     <td>{r.motivo}</td>
+                    <td><button type="button" className="chico" aria-pressed={verIndice === i} onClick={() => verPasoAPaso(i)}>{lenguajes.pasoAPaso}</button></td>
                   </tr>
                 )
               })}
             </tbody>
-          </table>
-          <RecorridoAutomata key={JSON.stringify(datos)} datos={datos} />
+          </table></div>
+          <div ref={recorrido} className="ancla">
+            <RecorridoAutomata key={`${verIndice}-${JSON.stringify(datos)}`} datos={datos} indice={verIndice} onIndice={setVerIndice} />
+          </div>
           <Respuesta datos={datos} />
-        </>
+        </div>
       )}
     </Panel>
   )
