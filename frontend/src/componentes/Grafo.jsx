@@ -1,3 +1,4 @@
+import { useId } from 'react'
 // Dibuja un grafo ponderado (lista de adyacencia del API) en SVG, con los nodos en circulo.
 // Resalta la ruta encontrada y, si se da, el orden en que el algoritmo visito los nodos.
 // La ruta no se distingue solo por color: tambien va con linea mas gruesa y los nodos
@@ -47,7 +48,8 @@ function aristas(grafo) {
   return lista
 }
 
-export default function Grafo({ grafo, ruta = [], orden = [], origen, destino }) {
+export default function Grafo({ etiquetas = {}, grafo, ruta = [], orden = [], origen, destino }) {
+  const id = useId()
   if (!grafo || Object.keys(grafo).length === 0) return null
 
   const nodos = Object.keys(grafo)
@@ -69,13 +71,13 @@ export default function Grafo({ grafo, ruta = [], orden = [], origen, destino })
     <figure className="grafo">
       {/* aria-label describe el dibujo en texto para un lector de pantalla */}
       <svg viewBox={`0 0 ${LADO} ${LADO}`} role="img"
-        aria-label={`Grafo de ${nodos.length} nodos y ${lista.length} aristas${ruta.length ? `; ruta ${ruta.join(' → ')}` : ''}`}>
+        aria-label={`Grafo de ${nodos.length} nodos y ${lista.length} aristas${ruta.length ? `; ruta ${ruta.map((n) => etiquetas[n] ? `${n}: ${etiquetas[n]}` : n).join(' → ')}` : ''}`}>
         {/* puntas de flecha para aristas dirigidas: una gris y una roja para la ruta */}
         <defs>
-          <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id={`${id}-flecha`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="punta" />
           </marker>
-          <marker id="flecha-ruta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker id={`${id}-flecha-ruta`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="punta-ruta" />
           </marker>
         </defs>
@@ -92,7 +94,7 @@ export default function Grafo({ grafo, ruta = [], orden = [], origen, destino })
           const x2 = b.x - (dx / largo) * (RADIO_NODO + 2)
           const y2 = b.y - (dy / largo) * (RADIO_NODO + 2)
           const resaltada = enRuta.has(llave)
-          const flecha = dirigida ? `url(#${resaltada ? 'flecha-ruta' : 'flecha'})` : undefined
+          const flecha = dirigida ? `url(#${id}-${resaltada ? 'flecha-ruta' : 'flecha'})` : undefined
           return (
             <g key={llave}>
               <line x1={a.x} y1={a.y} x2={dirigida ? x2 : b.x} y2={dirigida ? y2 : b.y}
@@ -116,7 +118,7 @@ export default function Grafo({ grafo, ruta = [], orden = [], origen, destino })
           else if (ruta.includes(n)) clase += ' en-ruta'
           else if (visita[n]) clase += ' visitado'
           return (
-            <g key={n} className={clase}>
+            <g key={n} className={clase}><title>{etiquetas[n] ? `${n}: ${etiquetas[n]}` : n}</title>
               <circle cx={x} cy={y} r={RADIO_NODO} />
               <text x={x} y={y} className="nombre">{n}</text>
               {/* circulito negro con el numero de visita, arriba a la derecha del nodo */}
@@ -132,6 +134,7 @@ export default function Grafo({ grafo, ruta = [], orden = [], origen, destino })
       </svg>
       {/* leyenda: explica cada color con texto */}
       <figcaption className="leyenda">
+        {Object.keys(etiquetas).length > 0 && nodos.map((n) => <span key={n}>{n}: {etiquetas[n] || n}</span>)}
         <span><i className="muestra origen" /> Origen</span>
         {destino && <span><i className="muestra destino" /> Destino</span>}
         <span><i className="muestra en-ruta" /> En la ruta (línea gruesa)</span>

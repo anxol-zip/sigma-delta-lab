@@ -1,3 +1,4 @@
+import { interfaz } from '../contenido/bienvenida'
 // Estado de la ultima llamada: "Procesando…" o el error del backend, tal cual lo explica.
 // Recibe cargando y error de useLlamada().
 //
@@ -10,7 +11,7 @@ export default function Estado({ cargando, error }) {
       {cargando && <p className="estado cargando">Procesando…</p>}
       {error && (
         <p className="estado error" role="alert">
-          <strong>✗ Error:</strong> {error}
+          <strong>✗ {interfaz.error}</strong><br />{ /fetch|network|conexi/i.test(String(error)) ? interfaz.red : error }
         </p>
       )}
     </div>

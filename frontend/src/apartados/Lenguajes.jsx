@@ -14,6 +14,11 @@ import Panel from '../componentes/Panel'
 import Respuesta from '../componentes/Respuesta'
 import { escribirLista, leerLista, mostrarCadena } from '../formato'
 import { useLlamada } from '../useLlamada'
+import Introduccion from '../componentes/Introduccion'
+import Explicacion from '../componentes/Explicacion'
+import RecorridoAutomata, { DibujoAutomata } from '../componentes/RecorridoAutomata'
+import { lenguajes, nombresLenguaje, explicarCadena, explicarLenguaje } from '../contenido/lenguajes'
+import { useModoTecnico } from '../contextos/ModoTecnicoContext'
 
 // ---------------------------------------------------------------------------
 // Cadenas
@@ -22,10 +27,10 @@ import { useLlamada } from '../useLlamada'
 // Un boton por operacion. "ruta" arma la URL del GET con los valores del formulario;
 // las que no usan y o n simplemente las ignoran.
 const OPERACIONES_CADENA = [
-  { id: 'concatenar', simbolo: 'xy', nombre: 'Concatenar', ruta: (x, y) => `/cadenas/concatenar/${x}/${y}` },
-  { id: 'unir', simbolo: '{x, y}', nombre: 'Unir', ruta: (x, y) => `/cadenas/unir/${x}/${y}` },
-  { id: 'invertir', simbolo: 'xᴿ', nombre: 'Invertir x', ruta: (x) => `/cadenas/invertir/${x}` },
-  { id: 'potencia', simbolo: 'xⁿ', nombre: 'Potencia de x', ruta: (x, _y, n) => `/cadenas/potencia/${x}/${n}` },
+  { id: 'concatenar', simbolo: 'xy', nombre: 'Pegar una tras otra', ruta: (x, y) => `/cadenas/concatenar/${x}/${y}` },
+  { id: 'unir', simbolo: '{x, y}', nombre: 'Juntar sin repetir', ruta: (x, y) => `/cadenas/unir/${x}/${y}` },
+  { id: 'invertir', simbolo: 'xᴿ', nombre: 'Al revés', ruta: (x) => `/cadenas/invertir/${x}` },
+  { id: 'potencia', simbolo: 'xⁿ', nombre: 'Repetir n veces', ruta: (x, _y, n) => `/cadenas/potencia/${x}/${n}` },
 ]
 
 function Cadenas() {
@@ -43,12 +48,12 @@ function Cadenas() {
     // Las cadenas viajan en la URL (/cadenas/concatenar/abc/ba) y una URL no puede llevar
     // un segmento vacio: /cadenas/concatenar/abc/ daria 404. Se avisa antes de llamar.
     if (!x || (usaY && !y)) {
-      llamada.ejecutar(() => Promise.reject(new Error('Las cadenas van en la URL: x (y y) no pueden ir vacias.')))
+      llamada.ejecutar(() => Promise.reject(new Error(lenguajes.errorCadena)))
       return
     }
     // encodeURIComponent escapa caracteres que romperian la URL (espacios, /, #, ...)
     const ruta = op.ruta(encodeURIComponent(x), encodeURIComponent(y), n)
-    llamada.ejecutar(() => obtener(ruta))
+    llamada.ejecutar(() => obtener(ruta).then((datos) => ({ ...datos, operacion: op })))
   }
 
   // ?. = si datos es null, resultado queda undefined en vez de tronar
@@ -57,28 +62,30 @@ function Cadenas() {
   return (
     <Panel titulo="Operaciones con cadenas" actividad="Actividades 3 y 4" endpoints={['GET /cadenas/…']}>
       <div className="campos">
-        <label>Cadena x<input value={x} onChange={(e) => setX(e.target.value)} /></label>
-        <label>Cadena y<input value={y} onChange={(e) => setY(e.target.value)} /></label>
+        <label>Palabra x (ej. abc)<input placeholder="abc" value={x} onChange={(e) => setX(e.target.value)} /></label>
+        <label>Palabra y (ej. ba)<input placeholder="ba" value={y} onChange={(e) => setY(e.target.value)} /></label>
         <label>Exponente n<input type="number" min="0" max="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
       </div>
+      <button type="button" onClick={() => { setX('abc'); setY('ba'); setN(3) }}>Cargar ejemplo</button>
       <div className="botones">
         {OPERACIONES_CADENA.map((op) => (
-          <button key={op.id} type="button" onClick={() => ejecutar(op)}
+          <button key={op.id} type="button" onClick={() => ejecutar(op)} disabled={llamada.cargando}
             className={operacion?.id === op.id ? 'activo' : ''}>
-            <span className="simbolo">{op.simbolo}</span> {op.nombre}
+            {op.nombre} <small className="simbolo">({op.simbolo})</small>
           </button>
         ))}
       </div>
       <Estado cargando={llamada.cargando} error={llamada.error} />
       {resultado !== undefined && (
         <div className="resultado">
-          <span className="resultado-titulo">{operacion?.nombre} =</span>
+          <span className="resultado-titulo">{llamada.datos?.operacion.nombre} =</span>
           {/* "unir" regresa una lista ({x, y}); las demas, una sola cadena */}
           {Array.isArray(resultado)
             ? <Conjunto cadenas={resultado} />
             : <span className="cadena grande">{mostrarCadena(resultado)}</span>}
         </div>
       )}
+      {resultado !== undefined && <Explicacion>{explicarCadena(resultado)}</Explicacion>}
     </Panel>
   )
 }
@@ -115,7 +122,7 @@ function OperacionesLenguaje() {
     // Se mandan siempre los 4 campos del modelo Lenguaje (src/lenguajes/esquemas.py);
     // cada endpoint del backend lee solo los que necesita.
     const cuerpo = { L: leerLista(L), M: leerLista(M), sigma: leerLista(sigma), k: Number(k) }
-    llamada.ejecutar(() => enviar(`/lenguajes/${operacion.id}`, cuerpo))
+    llamada.ejecutar(() => enviar(`/lenguajes/${operacion.id}`, cuerpo).then((datos) => ({ ...datos, operacion })))
   }
 
   // Para calcular M − L sin un endpoint extra: se intercambian L y M y se usa L − M
@@ -135,26 +142,27 @@ function OperacionesLenguaje() {
           <label key={op.id} className={operacion.id === op.id ? 'opcion activa' : 'opcion'}>
             <input type="radio" name="op-lenguaje" checked={operacion.id === op.id}
               onChange={() => setOperacion(op)} />
-            {op.simbolo}
+            {nombresLenguaje[op.id]} <small>({op.simbolo})</small>
           </label>
         ))}
       </fieldset>
-      <p className="ayuda">Separa las cadenas con comas. La cadena vacía se escribe <strong>λ</strong>.</p>
+      <p className="ayuda">{lenguajes.lista}</p><p className="ayuda">{lenguajes.kleene}</p>
       <div className="campos">
-        <label>Lenguaje L<input value={L} onChange={(e) => setL(e.target.value)} /></label>
-        <label>Lenguaje M<input value={M} disabled={!usa('M')} onChange={(e) => setM(e.target.value)} /></label>
+        <label>Lenguaje L — palabras separadas por comas (ej. a, ab, λ)<input placeholder="a, ab, λ" value={L} onChange={(e) => setL(e.target.value)} /></label>
+        <label>Lenguaje M (ej. b, aa)<input placeholder="b, aa" value={M} disabled={!usa('M')} onChange={(e) => setM(e.target.value)} /></label>
         <label>Alfabeto Σ<input value={sigma} disabled={!usa('sigma')} onChange={(e) => setSigma(e.target.value)} /></label>
         <label>k<input type="number" min="0" max="6" value={k} disabled={!usa('k')} onChange={(e) => setK(e.target.value)} /></label>
       </div>
       <div className="botones">
-        <button type="button" className="primario" onClick={ejecutar}>Calcular {operacion.simbolo}</button>
+        <button type="button" className="primario" onClick={ejecutar} disabled={llamada.cargando}>Calcular: {nombresLenguaje[operacion.id]}</button>
+        <button type="button" onClick={() => { setL('λ, a, b'); setM('b, aa'); setSigma('a, b'); setK(2) }}>Cargar ejemplo</button>
         <button type="button" onClick={intercambiar}>Intercambiar L ↔ M</button>
       </div>
       <Estado cargando={llamada.cargando} error={llamada.error} />
       {resultado && (
         <>
           <div className="resultado">
-            <span className="resultado-titulo">{operacion.simbolo} =</span>
+            <span className="resultado-titulo">{llamada.datos?.operacion?.simbolo} =</span>
             <Conjunto cadenas={resultado} />
           </div>
           {/* El resultado se puede reutilizar como entrada de otra operacion,
@@ -163,7 +171,8 @@ function OperacionesLenguaje() {
             <button type="button" onClick={() => setL(escribirLista(resultado))}>Usar como L</button>
             <button type="button" onClick={() => setM(escribirLista(resultado))}>Usar como M</button>
           </div>
-          <Respuesta datos={llamada.datos} />
+          <Explicacion>{explicarLenguaje(llamada.datos?.operacion?.id, resultado.length)}</Explicacion>
+          <Respuesta datos={llamada.datos && { resultado: llamada.datos.resultado }} />
         </>
       )}
     </Panel>
@@ -190,6 +199,11 @@ const EJEMPLOS_AUTOMATA = {
       q2: { a: 'q2', b: 'q2' },
     },
     cadenas: 'ab, ba, aab, bbb, λ',
+  },
+  matricula: {
+    nombre: 'AFD — matrícula de exactamente 6 dígitos', tipo: 'afd', inicial: 'q0', finales: 'q6',
+    tabla: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`q${i}`, i === 6 ? {} : Object.fromEntries(Array.from({ length: 10 }, (_, d) => [String(d), `q${i + 1}`]))])),
+    cadenas: '201720, 12345, 1234567, abc123, λ',
   },
   afn: {
     nombre: 'AFND — cadenas que terminan en "ab"',
@@ -245,6 +259,7 @@ function TablaTransicion({ tabla, inicial, finales }) {
 }
 
 function Automatas() {
+  const tecnico = useModoTecnico()
   const [ejemplo, setEjemplo] = useState('afd')
   const [tipo, setTipo] = useState('afd')                  // 'afd' o 'afn': decide el endpoint
   const [inicial, setInicial] = useState(EJEMPLOS_AUTOMATA.afd.inicial)
@@ -274,8 +289,14 @@ function Automatas() {
     tabla = JSON.parse(tablaTexto)
     // debe ser un objeto { ... }, no una lista, un numero o null
     if (typeof tabla !== 'object' || Array.isArray(tabla) || tabla === null) throw new Error()
+    for (const fila of Object.values(tabla)) {
+      if (!fila || typeof fila !== 'object' || Array.isArray(fila)) throw new Error()
+      for (const destino of Object.values(fila)) {
+        if (tipo === 'afd' ? typeof destino !== 'string' : !(typeof destino === 'string' || (Array.isArray(destino) && destino.every((q) => typeof q === 'string')))) throw new Error()
+      }
+    }
   } catch {
-    errorTabla = 'La tabla no es un JSON válido: { "estado": { "símbolo": destino } }'
+    errorTabla = lenguajes.errorTabla
     tabla = null
   }
   const listaFinales = leerLista(finales)
@@ -295,6 +316,7 @@ function Automatas() {
 
   return (
     <Panel titulo="Autómatas finitos: AFD y AFND" actividad="Actividad 6" endpoints={['POST /afd/evaluar', 'POST /afn/evaluar']}>
+      <p className="ayuda">{lenguajes.automata}</p>
       <div className="campos">
         <label>Ejemplo
           <select value={ejemplo} onChange={(e) => cargarEjemplo(e.target.value)}>
@@ -303,37 +325,40 @@ function Automatas() {
         </label>
         <label>Tipo
           <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-            <option value="afd">AFD (δ: Q × Σ → Q)</option>
-            <option value="afn">AFND / AFND-ε (Δ: Q × (Σ ∪ {'{ε}'}) → P(Q))</option>
+            <option value="afd">AFD — un camino por símbolo</option>
+            <option value="afn">AFND — varios caminos, con o sin ε</option>
           </select>
         </label>
         <label>Estado inicial<input value={inicial} onChange={(e) => setInicial(e.target.value)} /></label>
         <label>Estados finales<input value={finales} onChange={(e) => setFinales(e.target.value)} /></label>
       </div>
+      <p className="ayuda">{tecnico ? lenguajes.tabla : lenguajes.tablaPrincipiante}</p>
+      <button type="button" onClick={() => cargarEjemplo(ejemplo)}>Cargar ejemplo</button>
+      {tabla && <DibujoAutomata tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
       <div className="dos-columnas">
         {/* izquierda: el JSON editable;  derecha: la misma tabla dibujada */}
-        <label className="bloque">Tabla de transición (JSON)
+        {tecnico && <label className="bloque">Tabla de transición (JSON)
           <textarea rows="9" spellCheck="false" value={tablaTexto} onChange={(e) => setTablaTexto(e.target.value)}
             aria-invalid={errorTabla ? 'true' : 'false'} />
           {errorTabla && <span className="estado error">✗ {errorTabla}</span>}
-        </label>
+        </label>}
         {tabla && <TablaTransicion tabla={tabla} inicial={inicial.trim()} finales={listaFinales} />}
       </div>
       <label className="bloque">Cadenas a evaluar (separadas por coma, λ = vacía)
         <input value={cadenas} onChange={(e) => setCadenas(e.target.value)} />
       </label>
       <div className="botones">
-        <button type="button" className="primario" onClick={evaluar} disabled={!tabla}>Evaluar cadenas</button>
+        <button type="button" className="primario" onClick={evaluar} disabled={!tabla || llamada.cargando}>Evaluar cadenas</button>
       </div>
       {/* errores del backend, p. ej. "El estado inicial 'q9' no aparece en el automata." */}
       <Estado cargando={llamada.cargando} error={llamada.error} />
       {datos && (
         <>
           {/* lo que el backend dedujo del automata: tipo, Q y Σ */}
-          <p className="ayuda">
+          {tecnico && <p className="ayuda">
             <strong>{datos.tipo}</strong> · {datos.definicion_formal} · Q = {'{'}{datos.estados_totales.join(', ')}{'}'} ·
             Σ = {'{'}{datos.alfabeto.join(', ')}{'}'}
-          </p>
+          </p>}
           <table className="tabla">
             <caption>
               Resultado: {datos.resumen.aceptadas.length} aceptadas, {datos.resumen.rechazadas.length} rechazadas
@@ -359,6 +384,7 @@ function Automatas() {
               })}
             </tbody>
           </table>
+          <RecorridoAutomata key={JSON.stringify(datos)} datos={datos} />
           <Respuesta datos={datos} />
         </>
       )}
@@ -370,10 +396,7 @@ function Automatas() {
 export default function ApartadoLenguajes() {
   return (
     <div className="apartado">
-      <p className="intro">
-        Reglas de validación de un lenguaje: operaciones sobre cadenas y lenguajes finitos, y la
-        aceptación o rechazo de cadenas por un autómata finito (determinista o no determinista, con ε).
-      </p>
+      <Introduccion contenido={lenguajes} terminos={['cadena', 'alfabeto', 'vacia', 'lenguaje', 'concatenar', 'kleene', 'estado', 'inicial', 'final', 'transicion', 'afd', 'afnd', 'epsilon']} />
       <div className="rejilla">
         <Cadenas />
         <OperacionesLenguaje />

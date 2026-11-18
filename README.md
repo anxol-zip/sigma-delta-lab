@@ -6,7 +6,8 @@ búsqueda de rutas y complejidad algorítmica. Proyecto Integrador de Lenguajes 
 
 - 📄 Resumen para Expo Ibero: [`docs/expo-ibero/`](docs/expo-ibero/resumen-sigma-delta-lab.md)
   ([PDF](docs/expo-ibero/resumen-sigma-delta-lab.pdf) · [DOCX](docs/expo-ibero/resumen-sigma-delta-lab.docx))
-- 🛠️ Pendientes de la interfaz: [`docs/TODO.md`](docs/TODO.md)
+- 🛠️ Avance y pendientes de la interfaz: [`docs/TODO.md`](docs/TODO.md)
+- 👥 Protocolo de evaluación con estudiantes: [`docs/prueba-usuarios.md`](docs/prueba-usuarios.md)
 
 **Materia:** Lenguajes de Computación · Otoño 2026
 
@@ -104,7 +105,17 @@ npm run dev              # interfaz en http://localhost:5173
 Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. Vite reenvía las
 llamadas a `/api/...` hacia `http://127.0.0.1:8000` (proxy en `frontend/vite.config.js`), así que el
 navegador ve un solo origen: **el backend no se modificó** y no necesita CORS. En el encabezado, un
-indicador dice si la API está en línea y cuántos endpoints expone.
+indicador dice si el servidor está en línea; en modo técnico también muestra cuántos endpoints expone.
+
+La portada **Empieza aquí** propone un recorrido por los tres módulos. Cada módulo incluye qué
+vas a aprender, una aplicación cotidiana y pasos para probar los ejemplos. El glosario se abre
+con clic o teclado; las explicaciones **¿Qué pasó?** acompañan los resultados. En autómatas puedes
+seguir los pasos registrados por la API con Anterior y Siguiente, incluido el conjunto de estados
+activos de un AFND. El mapa de Puebla usa etiquetas ilustrativas, no distancias reales.
+
+El **Modo técnico** está apagado inicialmente y guarda tu preferencia en el navegador. Actívalo
+para ver actividades, endpoints, respuestas JSON y editar las reglas del autómata. Los módulos
+permanecen montados al cambiar de pestaña para conservar formularios y resultados.
 
 ![Apartado 2 — Logística y optimización](docs/capturas/2-logistica.png)
 
@@ -116,7 +127,7 @@ indicador dice si la API está en línea y cuántos endpoints expone.
 | **2. Logística y optimización** | Grafo de trabajo: el de la Actividad 12 o uno sintético (nodos, densidad, pesos, semilla). Selector de algoritmo (Greedy, A\*, Dijkstra, agente viajero exacto y voraz), origen, destino y límite de nodos. El grafo se dibuja en SVG con la ruta resaltada y el orden de visita; tarjetas con costo, nodos, tiempo, memoria, clase y complejidad. Botón para comparar los 5 algoritmos sobre el mismo grafo | `POST /grafos/sintetico`, `POST /search/greedy`, `POST /search/star`, `POST /grafos/dijkstra`, `POST /grafos/tsp`, `POST /grafos/tsp-voraz` |
 | **3. Performance de algoritmos** | Comparativa P vs NP vs heurística: genera un grafo por tamaño (5, 8, 10, 12, 15 nodos, misma semilla) y corre los 5 algoritmos; gráficas de tiempo, nodos y memoria (con escala logarítmica opcional), tabla completa y brecha del agente viajero voraz contra el exacto. Análisis de complejidad: subir un `.py` (o editar el de ejemplo) y obtener el programa anotado en peor caso (Big-O) o mejor caso (Big-Ω), con descarga | `POST /grafos/…`, `POST /search/…`, `POST /complejidad/peor-caso`, `POST /complejidad/mejor-caso` |
 
-Cada panel indica de qué actividad viene y qué endpoint llama, y tiene un desplegable **Ver respuesta
+En modo técnico, cada panel indica de qué actividad viene y qué endpoint llama, y los resultados disponibles tienen un desplegable **Ver respuesta
 JSON del API** para comprobar que la interfaz muestra exactamente lo que regresó el backend. Los errores
 del backend (400 / 422, p. ej. un estado inicial que no existe o el agente viajero exacto con más de 15
 nodos) se muestran tal cual en el panel.

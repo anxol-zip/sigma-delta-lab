@@ -31,7 +31,7 @@
     --texto: #e9ecf1;
     --texto-suave: #a9b1bd;
     --borde: #353b45;
-    --primario: #e04a62;
+    --primario: #ff6b81;
     --primario-texto: #14171c;
     --primario-suave: #3a1d24;
     --acento: #7fb0f0;
@@ -328,7 +328,7 @@ button.primario .simbolo { color: inherit; }
 .rechaza { color: var(--mal); font-weight: 700; }
 .panel:has(.tabla) { overflow-x: auto; }
 
-.respuesta summary { cursor: pointer; color: var(--acento); font-size: 0.85rem; font-weight: 600; min-height: 32px; }
+.respuesta summary { cursor: pointer; color: var(--acento); font-size: 0.85rem; font-weight: 600; min-height: 44px; }
 .respuesta pre, .codigo {
   margin: 6px 0 0;
   max-height: 360px;
@@ -385,9 +385,9 @@ button.primario .simbolo { color: inherit; }
 .nodo circle { fill: var(--superficie); stroke: var(--texto-suave); stroke-width: 2; }
 .nodo .nombre { font-size: 14px; font-weight: 700; fill: var(--texto); text-anchor: middle; dominant-baseline: central; }
 .nodo.origen > circle { fill: var(--acento); stroke: var(--acento); }
-.nodo.origen > .nombre { fill: var(--superficie); }
+.nodo.origen > .nombre { fill: var(--primario-texto); }
 .nodo.destino > circle { fill: var(--primario); stroke: var(--primario); }
-.nodo.destino > .nombre { fill: var(--superficie); }
+.nodo.destino > .nombre { fill: var(--primario-texto); }
 .nodo.en-ruta > circle { stroke: var(--ruta); stroke-width: 3.5; }
 .nodo.visitado > circle { fill: var(--visitado); }
 .orden circle { fill: var(--texto); stroke: none; }
@@ -424,3 +424,43 @@ button.primario .simbolo { color: inherit; }
 .serie-3 { background: var(--s3); }
 .serie-4 { background: var(--s4); }
 .serie-5 { background: var(--s5); }
+
+/* Guía y controles accesibles: usa la misma paleta en ambos temas. */
+[hidden] { display: none !important; }
+.guia-modulo, .bienvenida { padding: 20px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.guia-modulo { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.guia-modulo h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.guia-modulo p, .guia-modulo ol { margin: 0; }
+.guia-modulo ol { padding-left: 22px; }
+.terminos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; }
+.termino { display: inline-block; position: relative; }
+.termino > button { text-decoration: underline dotted; text-underline-offset: 4px; color: var(--acento); padding: 8px; }
+.definicion { display: block; max-width: 34ch; padding: 12px; margin-top: 6px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; color: var(--texto); font-size: .9rem; }
+.definicion button { display: flex; margin-top: 8px; }
+.explicacion { border-left: 4px solid var(--acento); padding: 12px 16px; background: var(--fondo); border-radius: 6px; overflow-wrap: anywhere; }
+.explicacion p { margin: 6px 0; }
+.glosario { margin-top: 24px; }
+summary { min-height: 44px; cursor: pointer; padding: 8px 0; }
+.bienvenida button { justify-self: start; }
+.panel { overflow-wrap: anywhere; }
+button.chico { min-height: 44px; }
+.interruptor { min-height: 44px; }
+@media (max-width: 480px) {
+  .encabezado { position: static; }
+  .panel, .guia-modulo, .bienvenida { padding: 14px; }
+  .barra-fila { grid-template-columns: minmax(80px, 35%) minmax(30px, 1fr) minmax(54px, auto); gap: 4px; }
+  .pestanas button { padding: 8px; }
+  .campos { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.automata-dibujo { margin: 0; overflow-x: auto; color: var(--texto-suave); }
+.automata-dibujo svg { display: block; width: 100%; min-width: 480px; height: auto; }
+.automata-dibujo text { fill: var(--texto); text-anchor: middle; font-size: 13px; paint-order: stroke; stroke: var(--superficie); stroke-width: 3px; }
+.automata-dibujo circle { fill: var(--superficie); stroke: var(--texto-suave); stroke-width: 2px; }
+.automata-dibujo circle[fill="none"] { fill: none; }
+.automata-dibujo .estado-actual circle { stroke: var(--primario); stroke-width: 4px; }
+.automata-dibujo figcaption { font-size: .85rem; }
+.letra-actual { display: inline-block; padding: 2px 6px; border: 2px solid var(--primario); font-weight: bold; }
