@@ -5,7 +5,7 @@ import { useModoTecnico } from '../contextos/ModoTecnicoContext'
 //
 // Props:
 //   titulo    texto del encabezado
-//   actividad etiqueta roja, p. ej. "Actividad 6"
+//   actividad etiqueta ámbar, p. ej. "Actividad 6"
 //   endpoints lista de textos, p. ej. ['POST /afd/evaluar']
 //   children  lo que va dentro de la tarjeta (React lo pasa solo: es todo lo que se
 //             escribe entre <Panel> y </Panel>)

@@ -8,7 +8,7 @@ import { useId } from 'react'
 //   grafo    { A: [['B', 15], ...], ... }   el mismo formato que reciben los endpoints
 //   ruta     ['A', 'B', 'F']                nodos de la solucion (vacia = sin resaltar)
 //   orden    ['A', 'D', 'B', ...]           orden de visita (solo la Actividad 12 lo da)
-//   origen, destino                         nodos que se pintan de azul y de rojo
+//   origen, destino                         nodos que se pintan de cian y de magenta
 //
 // No hay estado: con las mismas props siempre dibuja lo mismo.
 
@@ -72,7 +72,7 @@ export default function Grafo({ etiquetas = {}, grafo, ruta = [], orden = [], or
       {/* aria-label describe el dibujo en texto para un lector de pantalla */}
       <svg viewBox={`0 0 ${LADO} ${LADO}`} role="img"
         aria-label={`Grafo de ${nodos.length} nodos y ${lista.length} aristas${ruta.length ? `; ruta ${ruta.map((n) => etiquetas[n] ? `${n}: ${etiquetas[n]}` : n).join(' → ')}` : ''}`}>
-        {/* puntas de flecha para aristas dirigidas: una gris y una roja para la ruta */}
+        {/* puntas de flecha para aristas dirigidas: una gris y una lima para la ruta */}
         <defs>
           <marker id={`${id}-flecha`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="punta" />
@@ -121,7 +121,7 @@ export default function Grafo({ etiquetas = {}, grafo, ruta = [], orden = [], or
             <g key={n} className={clase}><title>{etiquetas[n] ? `${n}: ${etiquetas[n]}` : n}</title>
               <circle cx={x} cy={y} r={RADIO_NODO} />
               <text x={x} y={y} className="nombre">{n}</text>
-              {/* circulito negro con el numero de visita, arriba a la derecha del nodo */}
+              {/* circulito ámbar con el numero de visita, arriba a la derecha del nodo */}
               {visita[n] && (
                 <g className="orden">
                   <circle cx={x + 15} cy={y - 15} r={9} />

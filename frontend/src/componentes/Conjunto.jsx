@@ -8,7 +8,7 @@ export default function Conjunto({ cadenas }) {
       <span className="llave">{'{'}</span>
       {/* lenguaje vacio: se muestra ∅ */}
       {cadenas.length === 0 && <span className="vacio">∅</span>}
-      {/* una "pastilla" por cadena; la vacia lleva la clase lambda (en cursiva y roja) */}
+      {/* una "pastilla" por cadena; la vacia lleva la clase lambda (en cursiva y magenta) */}
       {cadenas.map((c) => (
         <span key={c} className={c === '' ? 'cadena lambda' : 'cadena'}>
           {mostrarCadena(c)}
