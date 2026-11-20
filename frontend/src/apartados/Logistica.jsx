@@ -9,7 +9,7 @@
 //   3. Resultado         -> el grafo dibujado con la ruta, metricas y tabla comparativa
 // Todo el calculo lo hace el backend; aqui solo se arman las peticiones y se dibuja.
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ALGORITMOS, GRAFO_A12, ejecutarAlgoritmo, porId } from '../algoritmos'
 import { enviar } from '../api'
 import Estado from '../componentes/Estado'
@@ -20,7 +20,7 @@ import { numero } from '../formato'
 import { useLlamada } from '../useLlamada'
 import Introduccion from '../componentes/Introduccion'
 import Explicacion from '../componentes/Explicacion'
-import { logistica, lugaresPuebla, explicarRuta } from '../contenido/logistica'
+import { logistica, lugaresPuebla, explicarRuta, descripcionAlgoritmo, resumirComparacion } from '../contenido/logistica'
 import { useModoTecnico } from '../contextos/ModoTecnicoContext'
 
 // Tarjetas con las metricas de un resultado ya normalizado (ver normalizar() en algoritmos.js).
@@ -59,6 +59,13 @@ export default function Logistica() {
   // --- panel 3: lo que se muestra
   const [seleccion, setSeleccion] = useState(null)             // resultado dibujado en el grafo
   const [comparacion, setComparacion] = useState([])           // renglones de "Comparar los 5"
+
+  // el dibujo del grafo, para llevar la vista hasta él desde "Ver en el grafo"
+  const dibujo = useRef(null)
+  function verEnGrafo(r) {
+    setSeleccion(r)
+    dibujo.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   // dos llamadas independientes: generar el grafo y correr algoritmos
   const generacion = useLlamada()
@@ -130,9 +137,6 @@ export default function Logistica() {
   return (
     <div className="apartado">
       <Introduccion contenido={logistica} terminos={['grafo', 'nodo', 'arista', 'peso', 'heuristica']} />
-      <p className="ayuda">{logistica.comparacion}</p>
-      <p className="ayuda">{logistica.gps}</p>
-      <p className="ayuda">{logistica.viajero}</p>
       {/* dos columnas: controles (paneles 1 y 2) a la izquierda, resultado a la derecha */}
       <div className="rejilla rejilla-logistica">
         <div className="columna">
@@ -172,9 +176,10 @@ export default function Logistica() {
             <fieldset className="opciones vertical">
               <legend>Algoritmo</legend>
               {ALGORITMOS.map((a) => (
-                <label key={a.id} className={algoritmoId === a.id ? 'opcion activa' : 'opcion'}>
+                <label key={a.id} className={algoritmoId === a.id ? 'opcion activa con-descripcion' : 'opcion con-descripcion'}>
                   <input type="radio" name="algoritmo" checked={algoritmoId === a.id} onChange={() => setAlgoritmoId(a.id)} />
-                  {a.nombre} {tecnico && <span className="etiqueta">{a.actividad}</span>}
+                  <span><span className="opcion-nombre">{a.nombre}</span> {tecnico && <span className="etiqueta">{a.actividad}</span>}
+                    <span className="opcion-descripcion">{descripcionAlgoritmo[a.id]}</span></span>
                 </label>
               ))}
             </fieldset>
@@ -190,12 +195,16 @@ export default function Logistica() {
                   {nodos.map((n) => <option key={n} value={n}>{nombre(n)}</option>)}
                 </select>
               </label>
-              <label>Límite de nodos
+              {/* opción avanzada: solo en modo técnico, para no sumar un campo que el
+                  principiante no necesita */}
+              {tecnico && <label>Límite de nodos
                 <input type="number" min="1" placeholder="80 %" value={limiteNodos} disabled={!algoritmo.busqueda}
                   onChange={(e) => setLimiteNodos(e.target.value)} />
-              </label>
+              </label>}
             </div>
-            {!algoritmo.destino && <p className="ayuda">{logistica.viajero}</p>}
+            {tecnico && algoritmo.busqueda && <p className="ayuda">{logistica.limite}</p>}
+            {/* ayuda contextual: solo la del algoritmo elegido */}
+            <p className="ayuda">{algoritmo.destino ? (algoritmo.busqueda ? logistica.gps : logistica.comparacion) : logistica.viajero}</p>
             <div className="botones">
               <button type="button" className="primario" onClick={ejecutar} disabled={corrida.cargando || generacion.cargando}>Ejecutar {algoritmo.nombre}</button>
               <button type="button" onClick={compararTodos} disabled={corrida.cargando || generacion.cargando}>Comparar los 5 algoritmos</button>
@@ -208,8 +217,9 @@ export default function Logistica() {
           {/* Sin resultado se dibuja solo el grafo. Para el agente viajero no se marca
               destino, porque el recorrido regresa al origen. */}
           <p className="ayuda">{logistica.leyenda}</p>
-          <Grafo etiquetas={grafo === GRAFO_A12 ? lugaresPuebla : {}} grafo={grafo} ruta={seleccion?.ruta || []} orden={seleccion?.orden || []}
-            origen={origen} destino={seleccion && !porId(seleccion.id).destino ? null : destino} />
+          <div ref={dibujo}><Grafo etiquetas={grafo === GRAFO_A12 ? lugaresPuebla : {}} grafo={grafo} ruta={seleccion?.ruta || []} orden={seleccion?.orden || []}
+            origen={origen} destino={seleccion && !porId(seleccion.id).destino ? null : destino} /></div>
+          {!seleccion && comparacion.length === 0 && !corrida.cargando && <p className="vacio-grande">{logistica.vacio}</p>}
           {seleccion && (
             <>
               <Metricas r={seleccion} nombre={nombre} /><Explicacion>{explicarRuta(seleccion, nombre)}</Explicacion>
@@ -218,8 +228,8 @@ export default function Logistica() {
           )}
           {comparacion.length > 0 && (
             <>
-            <Explicacion>{comparacion.filter((r) => !r.error).map((r) => <p key={r.id}>{explicarRuta(r, nombre)}</p>)}<p>{logistica.comparacion}</p></Explicacion>
-            <table className="tabla">
+            <Explicacion titulo={logistica.resumen}>{resumirComparacion(comparacion, nombre, grafo === GRAFO_A12).map((frase) => <p key={frase}>{frase}</p>)}<p className="ayuda">{logistica.comparacion}</p></Explicacion>
+            <div className="tabla-scroll"><table className="tabla">
               <caption>Comparación sobre el mismo grafo (origen {origen}, destino {destino} para los de camino)</caption>
               <thead>
                 <tr>
@@ -229,7 +239,7 @@ export default function Logistica() {
               </thead>
               <tbody>
                 {comparacion.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} className={seleccion?.id === r.id ? 'seleccionada' : undefined}>
                     <th scope="row">{r.algoritmo}</th>
                     {/* si fallo, una sola celda con el error; si no, sus metricas */}
                     {r.error
@@ -241,13 +251,13 @@ export default function Logistica() {
                           <td>{r.nodos}</td>
                           <td>{numero(r.tiempo_ms, 4)}</td>
                           {/* dibuja la ruta de este renglon en el grafo de arriba */}
-                          <td><button type="button" className="chico" onClick={() => setSeleccion(r)}>Ver en el grafo</button></td>
+                          <td><button type="button" className="chico" aria-pressed={seleccion?.id === r.id} onClick={() => verEnGrafo(r)}>{seleccion?.id === r.id ? `✓ ${logistica.viendo}` : logistica.verGrafo}</button></td>
                         </>
                       )}
                   </tr>
                 ))}
               </tbody>
-            </table></>
+            </table></div></>
           )}
         </Panel>
       </div>

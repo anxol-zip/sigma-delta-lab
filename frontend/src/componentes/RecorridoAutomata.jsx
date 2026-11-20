@@ -19,7 +19,10 @@ export function DibujoAutomata({ tabla, inicial, finales, activos = [] }) {
   for (const [q, fila] of Object.entries(tabla)) for (const [s, ds] of Object.entries(fila)) for (const d of [ds].flat()) {
     const key = JSON.stringify([q, d]); if (!pares.has(key)) pares.set(key, { q, d, letras: [] }); pares.get(key).letras.push(s || 'ε')
   }
-  return <figure className="automata-dibujo"><svg viewBox={`0 0 ${ancho} 300`} role="img" aria-label={`Autómata. Inicial ${inicial}. Finales ${finales.join(', ')}. Activos: ${activos.join(', ') || 'ninguno'}. Consulta también la tabla de transición.`}>
+  // alto justo: los arcos de regreso (q > d) bajan hasta 180 + altura; sin ellos basta 200
+  const regresos = [...pares.values()].filter(({ q, d }) => q !== d && q > d)
+  const alto = Math.max(200, ...regresos.map(({ q, d }) => 200 + 35 + Math.abs(pos[q].x - pos[d].x) * .22 / 2 + 20))
+  return <figure className="automata-dibujo"><svg viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={`Autómata. Inicial ${inicial}. Finales ${finales.join(', ')}. Activos: ${activos.join(', ') || 'ninguno'}. Consulta también la tabla de transición.`}>
     <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" /></marker></defs>
     {[...pares.values()].map(({ q, d, letras }) => {
       const a = pos[q], b = pos[d], altura = 35 + Math.abs(a.x - b.x) * .22
@@ -29,8 +32,9 @@ export function DibujoAutomata({ tabla, inicial, finales, activos = [] }) {
     {estados.map((q) => <g key={q} className={activos.includes(q) ? 'estado-actual' : ''}><circle cx={pos[q].x} cy={pos[q].y} r="25" /><text x={pos[q].x} y={pos[q].y + 5}>{q}</text>{finales.includes(q) && <circle cx={pos[q].x} cy={pos[q].y} r="20" fill="none" />}{q === inicial && <text x={pos[q].x - 37} y={pos[q].y + 5}>→</text>}</g>)}
   </svg><figcaption>{textos.leyenda}</figcaption></figure>
 }
-export default function RecorridoAutomata({ datos }) {
-  const [indice, setIndice] = useState(0)
+// indice (qué palabra se recorre) lo controla el apartado, para que la tabla de resultados
+// pueda abrir el recorrido de una fila con "Paso a paso".
+export default function RecorridoAutomata({ datos, indice, onIndice }) {
   const [paso, setPaso] = useState(0)
   const resultado = datos.resultados[indice]
   if (!resultado) return null
@@ -41,10 +45,17 @@ export default function RecorridoAutomata({ datos }) {
   const palabra = ['ε', 'λ'].includes(resultado.cadena) ? [] : [...resultado.cadena]
   const agotado = paso === pasos.length
   return <div className="columna">
-    <label>Palabra del recorrido<select value={indice} onChange={(e) => { setIndice(Number(e.target.value)); setPaso(0) }}>{datos.resultados.map((r, i) => <option key={i} value={i}>{r.cadena} — {r.aceptada ? 'aceptada' : 'rechazada'}</option>)}</select></label>
+    <label>Palabra del recorrido<select value={indice} onChange={(e) => { onIndice(Number(e.target.value)); setPaso(0) }}>{datos.resultados.map((r, i) => <option key={i} value={i}>{r.cadena} — {r.aceptada ? 'aceptada' : 'rechazada'}</option>)}</select></label>
     <DibujoAutomata tabla={datos.tabla_transicion} inicial={datos.estado_inicial} finales={datos.estados_finales} activos={activos} />
     <div aria-live="polite" className="nota"><strong>{textos.paso(paso, pasos.length)}</strong><p>Palabra: {palabra.length ? palabra.map((s, i) => <span key={i} className={i === paso - 1 ? 'letra-actual' : ''}>{s}</span>) : 'λ (sin letras)'}</p><p>{paso === 0 ? textos.inicio(activos) : actual ? textos.lectura(actual) : resultado.notacion_transicion.pasos[paso - 1]}</p>{agotado && <p>{resultado.motivo}</p>}</div>
-    <div className="botones"><button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)}>Anterior</button><button type="button" disabled={agotado} onClick={() => setPaso(paso + 1)}>Siguiente</button></div>
+    <div className="botones reproductor">
+      <button type="button" disabled={paso === 0} onClick={() => setPaso(0)}>⏮ {textos.inicioBoton}</button>
+      <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)}>← Anterior</button>
+      <button type="button" className="primario" disabled={agotado} onClick={() => setPaso(paso + 1)}>Siguiente →</button>
+      <button type="button" disabled={agotado} onClick={() => setPaso(pasos.length)}>{textos.finalBoton} ⏭</button>
+      {/* barra de avance: cuántas letras se han leído de cuántas */}
+      <progress max={Math.max(1, pasos.length)} value={paso} aria-label={textos.paso(paso, pasos.length)} />
+    </div>
     <Explicacion><p>{textos.veredicto(resultado)}</p><p>{textos.detalle(datos, resultado, pasos.length)}</p></Explicacion>
   </div>
 }

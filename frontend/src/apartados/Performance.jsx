@@ -11,7 +11,7 @@
 // voraz contra el exacto; todo lo demas son valores que regreso el API.
 
 import { useState } from 'react'
-import { ALGORITMOS, ejecutarAlgoritmo } from '../algoritmos'
+import { ALGORITMOS, ejecutarAlgoritmo, porId } from '../algoritmos'
 import { enviar, subirArchivo } from '../api'
 import Barras from '../componentes/Barras'
 import Estado from '../componentes/Estado'
@@ -21,19 +21,22 @@ import { useLlamada } from '../useLlamada'
 import Introduccion from '../componentes/Introduccion'
 import Explicacion from '../componentes/Explicacion'
 import Termino from '../componentes/Termino'
-import { desempeno, explicarComparativa } from '../contenido/desempeno'
+import { desempeno, resumirComparativa } from '../contenido/desempeno'
 
 // Tamaños disponibles. 15 es el maximo del agente viajero exacto (MAX_NODOS_TSP_EXACTO)
 const TAMANOS = [5, 8, 10, 12, 15]
 // la serie (color) de cada algoritmo en las graficas: .serie-1 ... .serie-5 en App.css
 const SERIE = { greedy: 1, star: 2, dijkstra: 3, tsp: 4, 'tsp-voraz': 5 }
+// nombre corto del front ("Agente viajero exacto") en vez del largo del backend
+// ("Agente viajero exacto (backtracking con poda)"), que se cortaba en las barras
+const nombreCorto = (f) => porId(f.id)?.nombre ?? f.algoritmo
 
 function Comparativa() {
   const [tamanos, setTamanos] = useState([5, 10, 15])          // los mismos de ALGORITMOS.md
   const [densidad, setDensidad] = useState(1)                  // 1 = grafo completo
   const [semilla, setSemilla] = useState(2026)                 // misma semilla = mismos grafos
   const [logaritmica, setLogaritmica] = useState(true)
-  const [progreso, setProgreso] = useState('')                 // "Ejecutando A* con n = 10 (7 de 15)"
+  const [progreso, setProgreso] = useState(null)               // { texto: 'Ejecutando A* con n = 10', hecho: 6, total: 15 }
   const llamada = useLlamada()
 
   // checkbox: si el tamaño ya esta, se quita; si no, se agrega y se ordena la lista
@@ -56,7 +59,7 @@ function Comparativa() {
         //    (limiteNodos = n deja a Greedy y A* visitar el grafo completo)
         const problema = { grafo, origen: nodos[0], destino: nodos[nodos.length - 1], limiteNodos: n }
         for (const a of ALGORITMOS) {
-          setProgreso(`Ejecutando ${a.nombre} con n = ${n} (${filas.length + 1} de ${total})`)
+          setProgreso({ texto: `Ejecutando ${a.nombre} con ${n} lugares (${filas.length + 1} de ${total})`, hecho: filas.length, total })
           try {
             // cada renglon guarda su n para poder agruparlo en las graficas
             filas.push({ n, ...(await ejecutarAlgoritmo(a, problema)) })
@@ -65,7 +68,7 @@ function Comparativa() {
           }
         }
       }
-      setProgreso('')
+      setProgreso(null)
       return filas
     })
   }
@@ -83,7 +86,7 @@ function Comparativa() {
         nombre: `n = ${n}`,
         barras: correctas
           .filter((f) => f.n === n && (!ids || ids.includes(f.id)) && f[metrica] !== null)
-          .map((f) => ({ etiqueta: f.algoritmo, valor: f[metrica], serie: SERIE[f.id] })),
+          .map((f) => ({ etiqueta: nombreCorto(f), valor: f[metrica], serie: SERIE[f.id] })),
       }))
 
   // Que tan lejos queda la heuristica voraz del optimo del agente viajero:
@@ -100,7 +103,8 @@ function Comparativa() {
   return (
     <Panel titulo="Comparativa P vs NP vs heurística" actividad="Actividades 12 y 13"
       endpoints={['POST /grafos/sintetico', 'POST /search/…', 'POST /grafos/…']}>
-      <p className="ayuda">{desempeno.comparativa}</p><p className="ayuda">{desempeno.clases}</p>
+      <p className="ayuda">{desempeno.comparativa}</p>
+      <details className="mas-info"><summary>{desempeno.queEsPNP}</summary><p>{desempeno.clases}</p></details>
       <fieldset className="opciones">
         <legend>Tamaños del grafo (nodos)</legend>
         {TAMANOS.map((n) => (
@@ -123,16 +127,24 @@ function Comparativa() {
           Escala logarítmica
         </label>
       </div>
-      <p className="ayuda">{desempeno.escala}</p>
-      {tamanos.includes(15) && <p className="ayuda">{desempeno.espera}</p>}
+      <details className="mas-info"><summary>{desempeno.queEsEscala}</summary><p>{desempeno.escala}</p></details>
+      {tamanos.includes(15) && <p className="estado aviso">{desempeno.espera}</p>}
       <button type="button" disabled={llamada.cargando} onClick={() => { setTamanos([5]); setDensidad(1); setSemilla(2026) }}>Cargar ejemplo</button>
       {/* aqui el progreso sustituye al "Procesando…" generico, por eso cargando={false} */}
-      {progreso && <p className="estado cargando" aria-live="polite">{progreso}…</p>}
+      {progreso && (
+        <div className="estado cargando" aria-live="polite">
+          <p>{progreso.texto}…</p>
+          <progress max={progreso.total} value={progreso.hecho} aria-label="Avance de la comparativa" />
+        </div>
+      )}
       <Estado cargando={false} error={llamada.error} />
 
       {filas.length > 0 && (
         <>
-          <Explicacion>{explicarComparativa(filas)}<p>{desempeno.alcance}</p></Explicacion>
+          <Explicacion>
+            <ul>{resumirComparativa(filas, nombreCorto).map((linea) => <li key={linea}>{linea}</li>)}</ul>
+            <p className="ayuda">{desempeno.alcance}</p>
+          </Explicacion>
           <div className="rejilla">
             <Barras titulo="Tiempo de ejecución" unidad="ms" grupos={grupos('tiempo_ms')} logaritmica={logaritmica} />
             <Barras titulo="Nodos visitados / recorridos" unidad="nodos" grupos={grupos('nodos')} logaritmica={logaritmica} />
@@ -149,11 +161,10 @@ function Comparativa() {
                   )
                 })}
               </ul>
-              <p className="ayuda">{desempeno.alcance}</p>
             </div>
           </div>
           {/* todos los renglones, incluidos los que fallaron */}
-          <table className="tabla">
+          <div className="tabla-scroll"><table className="tabla">
             <caption>Resultados por tamaño y algoritmo</caption>
             <thead>
               <tr>
@@ -181,7 +192,7 @@ function Comparativa() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </>
       )}
     </Panel>
