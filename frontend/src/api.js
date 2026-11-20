@@ -9,8 +9,10 @@
 // Las rutas se escriben igual que en el backend, p. ej. obtener('/cadenas/invertir/abc').
 // Se les antepone /api para que pasen por el proxy de Vite (ver vite.config.js), que las
 // reenvia a http://127.0.0.1:8000 quitandoles el /api.
+// En produccion (GitHub Pages) no hay proxy: VITE_API_URL trae la direccion del backend
+// en Render y se fija al compilar (ver .github/workflows/pages.yml).
 
-const BASE = '/api'
+const BASE = import.meta.env.VITE_API_URL || '/api'
 
 // Cuando algo sale mal, FastAPI regresa un JSON con la llave "detail", que puede ser:
 //   - un texto, si el backend lanzo HTTPException(detail="...")      (errores 400)

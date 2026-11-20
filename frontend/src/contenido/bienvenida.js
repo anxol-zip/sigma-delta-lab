@@ -24,6 +24,7 @@ export const bienvenida = {
 export const interfaz = {
   conectando: 'Conectando…',
   conectado: 'En línea',
+  despertando: 'Despertando el servidor (hasta 1 min)…',
   desconectado: 'Sin servidor',
   reintentar: 'Reintentar',
   glosario: 'Glosario',
