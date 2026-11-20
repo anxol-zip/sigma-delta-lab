@@ -395,7 +395,7 @@ function Automatas() {
                 return (
                   <tr key={i} className={verIndice === i ? 'seleccionada' : undefined}>
                     <td className="mono">{r.cadena}</td>
-                    {/* ✓ / ✗ + texto: el veredicto no depende solo del color verde o rojo */}
+                    {/* ✓ / ✗ + texto: el veredicto no depende solo del color lima o magenta */}
                     <td className={r.aceptada ? 'acepta' : 'rechaza'}>{r.aceptada ? '✓ Aceptada' : '✗ Rechazada'}</td>
                     <td className="mono">{recorrido || '—'}</td>
                     <td>{r.motivo}</td>

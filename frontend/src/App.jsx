@@ -1,95 +1,111 @@
-// Reto Integrador - Lenguajes de Computacion · Checkpoint 2 (frontend)
-// Angel Rugerio Jimenez  #201720
+// Sigma&Delta Lab — Proyecto Integrador de Lenguajes de Computación (frontend)
+// Angel Rugerio Jimenez  #201720 · rediseño "Pizarrón neón" (2026-11-20)
 //
-// Pantalla principal: encabezado con el estado del backend y una pestaña por cada uno
-// de los 3 apartados de la plataforma. Arbol de componentes:
+// Pantalla principal: barra superior (logo, pestañas, estado del servidor, glosario y
+// modo técnico) y una pestaña por módulo. Árbol de componentes:
 //
 //   App
-//   ├── EstadoApi                (indicador "API en linea")
+//   ├── EstadoApi                (píldora "En línea" / "Sin servidor" + Reintentar)
 //   ├── pestañas                 (botones role="tab")
-//   └── un <section> por apartado
-//       ├── apartados/Lenguajes.jsx
-//       ├── apartados/Logistica.jsx
-//       └── apartados/Performance.jsx
+//   ├── Glosario                 (panel lateral <dialog>)
+//   └── un <section> por pestaña
+//       ├── Inicio               (Hero + accesos a los módulos)
+//       ├── apartados/Lenguajes.jsx    -> "Autómatas"
+//       ├── apartados/Logistica.jsx    -> "Path Finder"
+//       └── apartados/Performance.jsx  -> "Big-O"
 //
 // Los apartados se quedan montados al cambiar de pestaña (solo se ocultan con el
-// atributo hidden). Si se desmontaran, React borraria su estado y el usuario perderia
-// lo que ya capturo o calculo.
+// atributo hidden). Si se desmontaran, React borraría su estado y el usuario perdería
+// lo que ya capturó o calculó.
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { obtener } from './api'
 import Lenguajes from './apartados/Lenguajes'
 import Logistica from './apartados/Logistica'
 import Performance from './apartados/Performance'
 import { ModoTecnicoContext, useModoTecnico } from './contextos/ModoTecnicoContext'
 import { bienvenida, interfaz } from './contenido/bienvenida'
-import { glosario } from './contenido/glosario'
-import Termino from './componentes/Termino'
+import Hero from './componentes/Hero'
+import Miniatura from './componentes/Miniaturas'
+import Glosario from './componentes/Glosario'
 
-// Una entrada por pestaña; "componente" es la funcion de React que se dibuja en ella
+// Una entrada por pestaña; "componente" es la función de React que se dibuja en ella.
+// Los nombres son cortos y directos: lo que el usuario va a hacer, no el tema del temario.
 const APARTADOS = [
-  { id: 'inicio', numero: 'Σδ', titulo: 'Empieza aquí', corto: 'Inicio' },
-  { id: 'lenguajes', numero: 1, titulo: 'Lenguajes y reglas de validación', corto: 'Lenguajes', componente: Lenguajes },
-  { id: 'logistica', numero: 2, titulo: 'Logística y optimización', corto: 'Rutas', componente: Logistica },
-  { id: 'performance', numero: 3, titulo: 'Desempeño de algoritmos', corto: 'Desempeño', componente: Performance },
+  { id: 'inicio', titulo: 'Inicio' },
+  { id: 'lenguajes', titulo: 'Autómatas', componente: Lenguajes },
+  { id: 'logistica', titulo: 'Path Finder', componente: Logistica },
+  { id: 'performance', titulo: 'Big-O', componente: Performance },
 ]
 
-// Al abrir la pagina pregunta GET / al backend. Si responde, muestra cuantos endpoints
-// tiene; si no, avisa como levantarlo.
+// Pregunta GET / al backend al abrir la página. Si no responde, ofrece reintentar en vez
+// de solo mostrar un error (Nielsen #9: ayudar a recuperarse del error).
 function EstadoApi() {
   const tecnico = useModoTecnico()
-  const [estado, setEstado] = useState({ tipo: 'revisando', texto: interfaz.conectando })
+  const [estado, setEstado] = useState({ tipo: 'revisando' })
+
+  // el estado solo cambia cuando llega la respuesta (o el error) del servidor
+  const consultar = useCallback(() => {
+    obtener('/')
+      .then((datos) => setEstado({ tipo: 'en-linea', endpoints: Object.keys(datos.endpoints).length }))
+      .catch(() => setEstado({ tipo: 'fuera' }))
+  }, [])
+  function revisar() {
+    setEstado({ tipo: 'revisando' })
+    consultar()
+  }
 
   // useEffect con [] = se ejecuta una sola vez, cuando el componente aparece en pantalla
-  useEffect(() => {
-    obtener('/')
-      .then((datos) => setEstado({
-        tipo: 'en-linea',
-        texto: interfaz.conectado,
-        endpoints: Object.keys(datos.endpoints).length,
-      }))
-      .catch(() => setEstado({
-        tipo: 'fuera',
-        texto: interfaz.desconectado,
-      }))
-  }, [])
+  useEffect(() => { consultar() }, [consultar])
 
-  // tipo se usa como clase de CSS: .api.en-linea (verde) o .api.fuera (rojo)
-  return <p className={`api ${estado.tipo}`} role="status">{estado.texto}{tecnico && <small> {estado.tipo === 'en-linea' ? `${estado.endpoints} endpoints` : 'Backend: uv run fastapi dev'}</small>}</p>
+  const texto = { revisando: interfaz.conectando, 'en-linea': interfaz.conectado, fuera: interfaz.desconectado }[estado.tipo]
+  // tipo se usa como clase de CSS: .api.en-linea (lima) o .api.fuera (magenta)
+  return (
+    <p className={`api ${estado.tipo}`} role="status">
+      {texto}
+      {tecnico && estado.tipo === 'en-linea' && <small>{estado.endpoints} endpoints</small>}
+      {estado.tipo === 'fuera' && <button type="button" onClick={revisar}>{interfaz.reintentar}</button>}
+    </p>
+  )
 }
 
-// Portada: qué es, por qué se llama así y una tarjeta por módulo. Cada tarjeta es un
-// botón completo (no solo el texto), así el área de clic es grande también en celular.
-function Bienvenida({ abrirModulo }) {
+// Portada: el titular con Σ y δ, una tarjeta por módulo con su miniatura y, al final,
+// por qué el laboratorio se llama así.
+function Inicio({ abrirModulo, abrirGlosario }) {
   return (
-    <div className="bienvenida">
-      <div className="bienvenida-hero">
-        <p className="marca" aria-hidden="true">Σδ</p>
-        <div>
-          <h2>{bienvenida.titulo}</h2>
-          <p>{bienvenida.descripcion}</p>
-          <p className="ayuda">{bienvenida.nombre}</p>
-        </div>
-      </div>
-      <ol className="tarjetas-modulo">
+    <>
+      <Hero empezar={() => abrirModulo('lenguajes')} abrirGlosario={abrirGlosario} />
+      <h2 className="seccion-titulo">{bienvenida.titulo}</h2>
+      <ul className="accesos">
         {bienvenida.modulos.map((m) => {
           const apartado = APARTADOS.find((a) => a.id === m.id)
           return (
             <li key={m.id}>
-              <button type="button" className="tarjeta-modulo" onClick={() => abrirModulo(m.id)}>
-                <span className="numero">{apartado.numero}</span>
-                <strong>{apartado.titulo}</strong>
-                <span>{m.texto}</span>
-                <span className="prueba">{m.prueba}</span>
-                <span className="ir">{bienvenida.abrir} →</span>
+              {/* la tarjeta completa es el botón: área de clic grande también en celular */}
+              <button type="button" className={`acceso ${m.clase}`} onClick={() => abrirModulo(m.id)}>
+                <Miniatura id={m.id} />
+                <h3>{apartado.titulo}</h3>
+                <p>{m.texto}</p>
+                <span className="prueba">Prueba: {m.prueba}</span>
+                <span className="ir">{bienvenida.abrir} a {apartado.titulo}</span>
               </button>
             </li>
           )
         })}
-      </ol>
-      <p className="ayuda">{bienvenida.ruta}</p>
-      <button type="button" className="primario" onClick={() => abrirModulo('lenguajes')}>Empezar con el módulo 1</button>
-    </div>
+      </ul>
+      <section className="nombre-lab" aria-label={bienvenida.nombreTitulo}>
+        <div>
+          <span className="glifo sigma" aria-hidden="true">Σ</span>
+          <h3>{bienvenida.sigma.titulo}</h3>
+          <p>{bienvenida.sigma.texto}</p>
+        </div>
+        <div>
+          <span className="glifo delta" aria-hidden="true">δ</span>
+          <h3>{bienvenida.delta.titulo}</h3>
+          <p>{bienvenida.delta.texto}</p>
+        </div>
+      </section>
+    </>
   )
 }
 
@@ -101,8 +117,10 @@ function NavegacionModulo({ actual, abrirModulo }) {
   const siguiente = APARTADOS[i + 1]
   return (
     <nav className="navegacion-modulo" aria-label="Cambiar de módulo">
-      {anterior && <button type="button" onClick={() => abrirModulo(anterior.id)}>← {anterior.id === 'inicio' ? interfaz.inicio : `${interfaz.anterior}: ${anterior.titulo}`}</button>}
-      {siguiente && <button type="button" className="primario" onClick={() => abrirModulo(siguiente.id)}>{interfaz.siguiente}: {siguiente.titulo} →</button>}
+      {anterior && <button type="button" onClick={() => abrirModulo(anterior.id)}>Volver a {anterior.titulo}</button>}
+      {siguiente
+        ? <button type="button" className="primario" onClick={() => abrirModulo(siguiente.id)}>{interfaz.siguiente}: {siguiente.titulo}</button>
+        : <button type="button" className="primario" onClick={() => abrirModulo('inicio')}>Terminar y volver al inicio</button>}
     </nav>
   )
 }
@@ -110,26 +128,36 @@ function NavegacionModulo({ actual, abrirModulo }) {
 export default function App() {
   const [tecnico, setTecnico] = useState(() => { try { return localStorage.getItem('sigma-delta-modo-tecnico') === 'true' } catch { return false } })
   function cambiarModo(e) { const valor = e.target.checked; setTecnico(valor); try { localStorage.setItem('sigma-delta-modo-tecnico', String(valor)) } catch { /* almacenamiento no disponible */ } }
+  const [glosarioAbierto, setGlosarioAbierto] = useState(false)
   // id de la pestaña visible. Se lee del hash (#logistica) para que un enlace o recargar
-  // la página abra el mismo módulo; si el hash no es un módulo, se abre "Empieza aquí".
+  // la página abra el mismo módulo; si el hash no es un módulo, se abre el inicio.
   const [activo, setActivo] = useState(() => {
     const hash = window.location.hash.slice(1)
     return APARTADOS.some((a) => a.id === hash) ? hash : APARTADOS[0].id
   })
   // Cada cambio de pestaña actualiza el hash sin agregar una entrada al historial
   useEffect(() => { window.history.replaceState(null, '', `#${activo}`) }, [activo])
-  // Desde un botón dentro del contenido (portada, "Siguiente módulo"): además de cambiar
-  // de pestaña, sube al inicio de la página y deja el foco en la pestaña nueva.
+  // Si el hash cambia desde fuera (un enlace #logistica o escribirlo a mano), se abre ese módulo
+  useEffect(() => {
+    function alCambiar() {
+      const hash = window.location.hash.slice(1)
+      if (APARTADOS.some((a) => a.id === hash)) setActivo(hash)
+    }
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+  // referencias a los botones de las pestañas, para poder darles el foco con el teclado
+  const pestanas = useRef({})
+  // Desde un botón dentro del contenido (portada, "Siguiente"): además de cambiar de
+  // pestaña, sube al inicio de la página y deja el foco en la pestaña nueva.
   function abrirModulo(id) {
     setActivo(id)
     window.scrollTo({ top: 0 })
     pestanas.current[id]?.focus({ preventScroll: true })
   }
-  // referencias a los botones de las pestañas, para poder darles el foco con el teclado
-  const pestanas = useRef({})
 
-  // Flecha derecha / izquierda cambia de pestaña (patron de tabs de WAI-ARIA).
-  // El % hace que de la ultima se pase a la primera y viceversa.
+  // Flecha derecha / izquierda cambia de pestaña (patrón de tabs de WAI-ARIA).
+  // El % hace que de la última se pase a la primera y viceversa.
   function teclado(e, indice) {
     const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!paso && e.key !== 'Home' && e.key !== 'End') return
@@ -143,44 +171,51 @@ export default function App() {
     <ModoTecnicoContext value={tecnico}>
       <header className="encabezado">
         <div className="encabezado-contenido">
-          <div>
-            <p className="materia">Lenguajes de Computación · Otoño 2026 · Reto Integrador</p>
-            <h1>Sigma&amp;Delta Lab</h1><p className="ayuda">{interfaz.subtitulo}</p>
+          <button type="button" className="logo" onClick={() => abrirModulo('inicio')} aria-label="Sigma&Delta Lab, ir al inicio">
+            <span className="logo-marca" aria-hidden="true">Σδ</span>Sigma&amp;Delta Lab
+          </button>
+          {/* role, aria-selected y aria-controls le dicen a un lector de pantalla que esto
+              son pestañas, cuál está elegida y qué panel controla cada una.
+              tabIndex: solo la pestaña activa recibe el foco con Tab; las demás, con flechas. */}
+          <nav className="pestanas" role="tablist" aria-label="Módulos del laboratorio">
+            {APARTADOS.map((a, i) => (
+              <button key={a.id} type="button" role="tab" id={`tab-${a.id}`}
+                ref={(el) => { pestanas.current[a.id] = el }}
+                aria-selected={activo === a.id} aria-controls={`panel-${a.id}`}
+                tabIndex={activo === a.id ? 0 : -1}
+                onClick={() => setActivo(a.id)} onKeyDown={(e) => teclado(e, i)}>
+                {a.titulo}
+              </button>
+            ))}
+          </nav>
+          <div className="herramientas">
+            <EstadoApi />
+            <button type="button" className="boton-icono" onClick={() => setGlosarioAbierto(true)}>{interfaz.glosario}</button>
+            <label className="interruptor"><input type="checkbox" role="switch" checked={tecnico} onChange={cambiarModo} />{interfaz.tecnico}</label>
           </div>
-          <div className="columna"><label className="interruptor"><input type="checkbox" checked={tecnico} onChange={cambiarModo} />Modo técnico</label><EstadoApi /></div>
         </div>
-        {/* role, aria-selected y aria-controls le dicen a un lector de pantalla que esto
-            son pestañas, cual esta elegida y que panel controla cada una.
-            tabIndex: solo la pestaña activa recibe el foco con Tab; las demas, con flechas. */}
-        <nav className="pestanas" role="tablist" aria-label="Apartados de la plataforma">
-          {APARTADOS.map((a, i) => (
-            <button key={a.id} type="button" role="tab" id={`tab-${a.id}`}
-              ref={(el) => { pestanas.current[a.id] = el }}
-              aria-selected={activo === a.id} aria-controls={`panel-${a.id}`}
-              tabIndex={activo === a.id ? 0 : -1}
-              onClick={() => setActivo(a.id)} onKeyDown={(e) => teclado(e, i)}>
-              {/* en celular se muestra el nombre corto para que quepan las 4 pestañas */}
-              <span className="numero">{a.numero}</span> <span className="titulo-largo">{a.titulo}</span><span className="titulo-corto">{a.corto}</span>
-            </button>
-          ))}
-        </nav>
       </header>
 
       <main>
-        {/* Se dibujan los 3 apartados siempre; hidden oculta los que no estan activos.
-            "componente: Componente" renombra la variable con mayuscula, porque JSX
-            solo trata como componente a los nombres que empiezan con mayuscula. */}
+        {/* Se dibujan todas las pestañas siempre; hidden oculta las que no están activas.
+            "componente: Componente" renombra la variable con mayúscula, porque JSX
+            solo trata como componente a los nombres que empiezan con mayúscula. */}
         {APARTADOS.map(({ id, componente: Componente }) => (
           <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={activo !== id}>
-            {id === 'inicio' ? <Bienvenida abrirModulo={abrirModulo} /> : <><Componente /><NavegacionModulo actual={id} abrirModulo={abrirModulo} /></>}
+            {id === 'inicio'
+              ? <Inicio abrirModulo={abrirModulo} abrirGlosario={() => setGlosarioAbierto(true)} />
+              : <><Componente /><NavegacionModulo actual={id} abrirModulo={abrirModulo} /></>}
           </section>
         ))}
-        <details className="glosario"><summary>Consultar el glosario</summary><div className="terminos">{Object.keys(glosario).map((id) => <Termino key={id} id={id} />)}</div></details>
       </main>
 
+      <Glosario abierto={glosarioAbierto} cerrar={() => setGlosarioAbierto(false)} />
+
       <footer className="pie">
-        Angel Rugerio Jiménez · Axel García Arellano · Diego Navarro Sánchez · Yohualli Ollin Luna Reyes
-        {tecnico && <> — Backend FastAPI (Checkpoint 1) · Frontend React + Vite (Checkpoint 2) · <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Documentación del API (/docs)</a></>}
+        <strong>Sigma&amp;Delta Lab</strong>
+        <span>Proyecto Integrador de Lenguajes de Computación, Ibero Puebla, otoño 2026.</span>
+        <span>Hecho por Angel Rugerio Jiménez, Axel García Arellano, Diego Navarro Sánchez y Yohualli Ollin Luna Reyes.</span>
+        {tecnico && <span>Backend FastAPI (Checkpoint 1) y frontend React + Vite (Checkpoint 2). <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Documentación del API (/docs)</a></span>}
       </footer>
     </ModoTecnicoContext>
   )

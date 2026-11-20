@@ -1,4 +1,5 @@
 export const lenguajes = {
+  titulo: 'Autómatas',
   aprender: 'Une palabras como “hola” y “mundo”, compara grupos de palabras y prueba reglas que aceptan o rechazan textos.',
   uso: 'Estas ideas ayudan a validar una matrícula o reconocer patrones dentro de un texto.',
   pasos: ['En palabras, deja abc y ba y pulsa Pegar una tras otra.', 'En lenguajes, pulsa Calcular para juntar los grupos precargados.', 'En autómatas, carga un ejemplo, evalúa las palabras y avanza por el recorrido.'],

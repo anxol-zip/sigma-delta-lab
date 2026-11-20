@@ -1,0 +1,44 @@
+%% Figura 1 del resumen de Expo Ibero: arquitectura de Sigma&Delta Lab.
+%% Fuente del PNG fig1-arquitectura.png (renderizado con mermaid 11, tema "base", fuente serif).
+%% Recuadros punteados: frontend y backend. Bloque gris: capa con LLM propuesta (trabajo futuro).
+flowchart LR
+  subgraph FE["Frontend: React 19 + Vite"]
+    direction LR
+    M1["<b>Autómatas</b><br/>cadenas, lenguajes, AFD y AFND"]
+    M2["<b>Path Finder</b><br/>rutas en grafos ponderados"]
+    M3["<b>Big-O</b><br/>desempeño y complejidad"]
+    UI["<i>formularios, tablas, grafo SVG,<br/>gráficas y explicaciones</i>"]
+  end
+
+  subgraph BE["Backend: FastAPI (Python)"]
+    direction LR
+    subgraph CD["Cómputo determinista"]
+      direction LR
+      PK["<b>Paquetes</b><br/>lenguajes (A3–A4), automatas (A6),<br/>busqueda (A12), pnp (A13),<br/>complejidad (A11)"]
+      MD["<b>Medición</b><br/>perf_counter y tracemalloc"]
+    end
+    INT["<b>Capa de<br/>interpretación</b><br/>veredicto, recorrido,<br/>motivo, clase P/NP,<br/>complejidad y métricas"]
+    CD ==> INT
+  end
+
+  LLM["<b>POST /explicar</b><br/>LLM<br/>(trabajo futuro)"]
+
+  FE <== "HTTP /api<br/>⇄<br/>JSON" ===> BE
+  BE -. "JSON" ..-> LLM
+
+  classDef modulo fill:#ffffff,stroke:#2b4c8c,stroke-width:1.5px,color:#111111
+  classDef paquete fill:#ffffff,stroke:#2e7d32,stroke-width:1.5px,color:#111111
+  classDef interp fill:#fff6db,stroke:#b8860b,stroke-width:1.5px,color:#111111
+  classDef futuro fill:#eeeeee,stroke:#8a8a8a,stroke-width:1.5px,color:#444444
+  classDef nota fill:transparent,stroke:transparent,color:#222222
+  class M1,M2,M3 modulo
+  class UI nota
+  class PK,MD paquete
+  class INT interp
+  class LLM futuro
+  style FE fill:#eef3fb,stroke:#2b4c8c,stroke-width:3px,stroke-dasharray:10 6,color:#1b2f5e
+  style BE fill:#eef7ef,stroke:#2e7d32,stroke-width:3px,stroke-dasharray:10 6,color:#1b4d1f
+  style CD fill:#ffffff,stroke:#9cc59f,stroke-width:1px,color:#1b4d1f
+  linkStyle 0 stroke:#2e7d32,stroke-width:3px
+  linkStyle 1 stroke:#1f2a44,stroke-width:3.5px,color:#111111
+  linkStyle 2 stroke:#777777,stroke-width:3px,stroke-dasharray:8 6

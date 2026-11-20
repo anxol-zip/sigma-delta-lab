@@ -96,20 +96,28 @@ puerto **8000** (`uv run fastapi dev`), en otra terminal:
 
 ```bash
 cd frontend
-npm install              # solo la primera vez
+npm install              # la primera vez y cada que cambie package.json
 npm run dev              # interfaz en http://localhost:5173
 ```
+
+Si ya lo tenías instalado antes del rediseño del 2026-11-20, vuelve a correr `npm install`: la
+interfaz trae sus fuentes empaquetadas (`@fontsource`) para funcionar sin internet en la expo. Si
+`uv run fastapi dev` responde `Failed to spawn: fastapi` después de mover o renombrar la carpeta,
+el entorno virtual quedó apuntando a la ruta vieja: `uv sync --reinstall` lo repara.
 
 ## Frontend (Checkpoint 2)
 
 Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. Vite reenvía las
 llamadas a `/api/...` hacia `http://127.0.0.1:8000` (proxy en `frontend/vite.config.js`), así que el
-navegador ve un solo origen: **el backend no se modificó** y no necesita CORS. En el encabezado, un
-indicador dice si el servidor está en línea; en modo técnico también muestra cuántos endpoints expone.
+navegador ve un solo origen: **el backend no se modificó** y no necesita CORS. En la barra superior, un
+indicador dice si el servidor está en línea (con **Reintentar** si no responde); en modo técnico también
+muestra cuántos endpoints expone.
 
-La portada **Empieza aquí** propone un recorrido por los tres módulos. Cada módulo incluye qué
-vas a aprender, una aplicación cotidiana y pasos para probar los ejemplos. El glosario se abre
-con clic o teclado; las explicaciones **¿Qué pasó?** acompañan los resultados. En autómatas puedes
+La portada pregunta **«¿Listo para explorar los lenguajes de computación?»** junto a Σ y δ dibujadas
+como trazo de neón, y lleva a los tres módulos: **Autómatas**, **Path Finder** y **Big-O**. Cada módulo
+abre con qué vas a hacer, para qué sirve en la vida real y tres pasos para probar los ejemplos. El
+glosario es un panel lateral con buscador, y cada palabra clave abre su definición en un globo; las
+explicaciones **¿Qué pasó?** acompañan los resultados. En autómatas puedes
 seguir los pasos registrados por la API con Anterior y Siguiente, incluido el conjunto de estados
 activos de un AFND. El mapa de Puebla usa etiquetas ilustrativas, no distancias reales.
 
@@ -117,15 +125,15 @@ El **Modo técnico** está apagado inicialmente y guarda tu preferencia en el na
 para ver actividades, endpoints, respuestas JSON y editar las reglas del autómata. Los módulos
 permanecen montados al cambiar de pestaña para conservar formularios y resultados.
 
-![Apartado 2 — Logística y optimización](docs/capturas/2-logistica.png)
+![Path Finder: ruta encontrada por A* en el mapa de ejemplo](docs/capturas/2-logistica.png)
 
 ### Los 3 apartados
 
 | Pestaña | Componentes de la GUI | Endpoints que usa |
 |---|---|---|
-| **1. Lenguajes y reglas de validación** | Operaciones con cadenas ($xy$, $\{x, y\}$, $x^R$, $x^n$). Operaciones con lenguajes ($L \cup M$, $L \cap M$, $L - M$, $LM$, complemento, Kleene) precargadas con el ejercicio de la Actividad 3; el resultado se muestra como conjunto con su cardinalidad y se puede reutilizar como $L$ o $M$. Evaluador de autómatas: AFD, AFND y AFND-ε de ejemplo, tabla de transición editable (JSON) con vista previa como tabla, y por cada cadena el veredicto (✓/✗), el recorrido y el motivo | `GET /cadenas/…`, `POST /lenguajes/…`, `POST /afd/evaluar`, `POST /afn/evaluar` |
-| **2. Logística y optimización** | Grafo de trabajo: el de la Actividad 12 o uno sintético (nodos, densidad, pesos, semilla). Selector de algoritmo (Greedy, A\*, Dijkstra, agente viajero exacto y voraz), origen, destino y límite de nodos. El grafo se dibuja en SVG con la ruta resaltada y el orden de visita; tarjetas con costo, nodos, tiempo, memoria, clase y complejidad. Botón para comparar los 5 algoritmos sobre el mismo grafo | `POST /grafos/sintetico`, `POST /search/greedy`, `POST /search/star`, `POST /grafos/dijkstra`, `POST /grafos/tsp`, `POST /grafos/tsp-voraz` |
-| **3. Performance de algoritmos** | Comparativa P vs NP vs heurística: genera un grafo por tamaño (5, 8, 10, 12, 15 nodos, misma semilla) y corre los 5 algoritmos; gráficas de tiempo, nodos y memoria (con escala logarítmica opcional), tabla completa y brecha del agente viajero voraz contra el exacto. Análisis de complejidad: subir un `.py` (o editar el de ejemplo) y obtener el programa anotado en peor caso (Big-O) o mejor caso (Big-Ω), con descarga | `POST /grafos/…`, `POST /search/…`, `POST /complejidad/peor-caso`, `POST /complejidad/mejor-caso` |
+| **Autómatas** (lenguajes y reglas de validación) | Operaciones con cadenas ($xy$, $\{x, y\}$, $x^R$, $x^n$). Operaciones con lenguajes ($L \cup M$, $L \cap M$, $L - M$, $LM$, complemento, Kleene) precargadas con el ejercicio de la Actividad 3; el resultado se muestra como conjunto con su cardinalidad y se puede reutilizar como $L$ o $M$. Evaluador de autómatas: AFD, AFND y AFND-ε de ejemplo, tabla de transición editable (JSON) con vista previa como tabla, y por cada cadena el veredicto (✓/✗), el recorrido y el motivo | `GET /cadenas/…`, `POST /lenguajes/…`, `POST /afd/evaluar`, `POST /afn/evaluar` |
+| **Path Finder** (logística y optimización) | Grafo de trabajo: el de la Actividad 12 o uno sintético (nodos, densidad, pesos, semilla). Selector de algoritmo (Greedy, A\*, Dijkstra, agente viajero exacto y voraz), origen, destino y límite de nodos. El grafo se dibuja en SVG con la ruta resaltada y el orden de visita; tarjetas con costo, nodos, tiempo, memoria, clase y complejidad. Botón para comparar los 5 algoritmos sobre el mismo grafo | `POST /grafos/sintetico`, `POST /search/greedy`, `POST /search/star`, `POST /grafos/dijkstra`, `POST /grafos/tsp`, `POST /grafos/tsp-voraz` |
+| **Big-O** (desempeño de algoritmos) | Comparativa P vs NP vs heurística: genera un grafo por tamaño (5, 8, 10, 12, 15 nodos, misma semilla) y corre los 5 algoritmos; gráficas de tiempo, nodos y memoria (con escala logarítmica opcional), tabla completa y brecha del agente viajero voraz contra el exacto. Análisis de complejidad: subir un `.py` (o editar el de ejemplo) y obtener el programa anotado en peor caso (Big-O) o mejor caso (Big-Ω), con descarga | `POST /grafos/…`, `POST /search/…`, `POST /complejidad/peor-caso`, `POST /complejidad/mejor-caso` |
 
 En modo técnico, cada panel indica de qué actividad viene y qué endpoint llama, y los resultados disponibles tienen un desplegable **Ver respuesta
 JSON del API** para comprobar que la interfaz muestra exactamente lo que regresó el backend. Los errores
@@ -140,7 +148,12 @@ nodos) se muestran tal cual en el panel.
 - **Interacción persona-máquina — WCAG (nivel AA):** contraste de texto ≥ 4.5:1; el color nunca es la
   única información (✓ Aceptada / ✗ Rechazada con texto, la ruta del grafo con línea más gruesa y número
   de visita); objetivos de clic de al menos 44 px; navegación con teclado (Tab y flechas entre pestañas,
-  foco visible); cada campo con su `<label>`; modo oscuro según el sistema.
+  foco visible); cada campo con su `<label>`.
+- **Interacción persona-máquina — identidad visual («Pizarrón neón»):** un solo tema oscuro tipo
+  pizarrón con tres acentos de significado fijo: lima para la acción principal, lo aceptado y la ruta;
+  magenta para lo rechazado, el destino y los errores; cian para el origen, la información y el foco.
+  Una sola animación de entrada (Σ y δ) y el resto del movimiento responde a acciones del usuario;
+  todo se apaga con `prefers-reduced-motion`.
 - **Gestalt:** cada herramienta vive en su propio panel (región común y proximidad); los botones de una
   misma acción comparten estilo (similitud) y la acción principal va en color (figura-fondo).
 - **Heurísticas de Nielsen:** visibilidad del estado del sistema (API en línea, *Procesando…*, progreso de
@@ -154,20 +167,22 @@ nodos) se muestran tal cual en el panel.
 frontend/
 ├── index.html, vite.config.js (proxy /api → :8000), package.json, eslint.config.js
 └── src/
-    ├── main.jsx, App.jsx, App.css   # encabezado, estado de la API, pestañas, estilos
+    ├── main.jsx, App.jsx, App.css   # barra superior, estado de la API, pestañas, portada, estilos
+    ├── contenido/                   # todos los textos: portada, módulos y glosario
     ├── api.js                       # fetch al backend y lectura de errores de FastAPI
     ├── useLlamada.js                # estado de una llamada: cargando, error, datos
     ├── algoritmos.js                # los 5 algoritmos de grafos y un formato común de resultado
     ├── formato.js                   # "λ, a, b" ↔ ["", "a", "b"] y formato de números
-    ├── componentes/                 # Panel, Estado, Respuesta, Conjunto, Grafo (SVG), Barras
+    ├── componentes/                 # Hero, Miniaturas, Glosario, Termino, Introduccion, Panel,
+    │                                # Estado, Respuesta, Conjunto, Grafo (SVG), RecorridoAutomata, Barras
     └── apartados/                   # Lenguajes.jsx, Logistica.jsx, Performance.jsx
 ```
 
 ### Capturas
 
-| Lenguajes y reglas de validación | Performance de algoritmos |
+| Autómatas | Big-O |
 |---|---|
-| ![Apartado 1](docs/capturas/1-lenguajes.png) | ![Apartado 3](docs/capturas/3-performance.png) |
+| ![Autómatas: evaluación de cadenas y recorrido paso a paso](docs/capturas/1-lenguajes.png) | ![Big-O: comparativa de tiempo, nodos y memoria](docs/capturas/3-performance.png) |
 
 ## Cadenas y lenguajes (Actividades 3 y 4)
 

@@ -1,4 +1,5 @@
 export const desempeno = {
+  titulo: 'Big-O',
   aprender: 'Observa cuánto tiempo y memoria necesitan distintos métodos al aumentar los lugares del mapa.',
   uso: 'Esto ayuda a elegir un método que siga siendo útil cuando crecen los pedidos o los datos.',
   pasos: ['Empieza seleccionando 5 nodos y pulsa Ejecutar comparativa.', 'Prueba un tamaño mayor y observa las barras y los valores.', 'En el programa de ejemplo, compara peor y mejor caso.'],

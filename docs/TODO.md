@@ -216,3 +216,30 @@ página en guía; **P1** pule el lenguaje y cada módulo; **P2** es accesibilida
 - El favicon opcional, la evaluación con personas y cualquier verificación accesible aún no ejecutada permanecen pendientes. La implementación no equivale a una certificación WCAG.
 
 - Contraste numérico: se corrigió el primario oscuro a `#ff6b81`; los textos de controles nuevos sobre sus fondos superan 4.5:1 en ambos temas.
+
+## Rediseño «Pizarrón neón» (2026-11-20, rama `feature/ui-definitiva`)
+
+La interfaz guía funcionaba, pero se veía plana: tarjetas blancas iguales, encabezado fijo que
+ocupaba un cuarto de la pantalla, glosario al pie que empujaba la página y el aviso rojo de
+"sin conexión" como lo más llamativo. Se rediseñó la presentación sin tocar la lógica
+(`api.js`, `useLlamada.js`, `algoritmos.js` y el backend quedan igual).
+
+- **Identidad:** un solo tema, pizarrón azul tinta con tres acentos de significado fijo:
+  lima = acción principal, aceptado y ruta; magenta = rechazado, destino y error; cian = origen,
+  información y foco de teclado. Fuentes empaquetadas con `@fontsource` (funcionan sin internet):
+  Bricolage Grotesque (títulos), Atkinson Hyperlegible (texto) y JetBrains Mono (cadenas y código).
+- **Portada:** titular «¿Listo para explorar los lenguajes de computación?» con Σ y δ dibujadas
+  como trazo de neón (`componentes/Hero.jsx`), accesos a los módulos con una miniatura de lo que
+  hay dentro (`componentes/Miniaturas.jsx`) y por qué el laboratorio se llama Sigma&Delta.
+- **Navegación:** barra delgada con pestañas **Autómatas**, **Path Finder** y **Big-O** (mismo
+  patrón WAI-ARIA, ahora también responde a `hashchange`). Estado del servidor como píldora con
+  botón «Reintentar». Glosario en panel lateral `<dialog>` con buscador (`componentes/Glosario.jsx`);
+  las palabras clave abren su definición en un globo que ya no empuja el contenido.
+- **Módulos:** encabezado con título grande, «En la vida real» y tres pasos numerados; resultados
+  con veredicto lima/magenta, ruta animada en el grafo y estado activo del autómata resaltado.
+- **Favicon:** Σ lima y δ magenta en SVG en línea (cierra el pendiente de arriba).
+- **Verificación:** `npm run lint` y `npm run build` correctos. Recorrido completo en Chromium contra
+  el backend real (evaluación de AFD y paso a paso, operaciones con cadenas y lenguajes, A* y
+  «Comparar los 5», comparativa 5/10/15 y peor caso Big-O), sin errores de consola; sin
+  desbordamiento horizontal a 390 px. Capturas nuevas en `docs/capturas/`.
+- Pendiente igual que antes: prueba con 3–5 personas de la población objetivo.
