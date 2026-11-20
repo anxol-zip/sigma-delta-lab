@@ -4,10 +4,12 @@ Plataforma web para que estudiantes de nuevo ingreso experimenten con lenguajes 
 búsqueda de rutas y complejidad algorítmica. Proyecto Integrador de Lenguajes de Computación
 (antes *Reto Integrador, Examen parcial #2*).
 
-- 📄 Resumen para Expo Ibero: [`docs/expo-ibero/`](docs/expo-ibero/resumen-sigma-delta-lab.md)
-  ([PDF](docs/expo-ibero/resumen-sigma-delta-lab.pdf) · [DOCX](docs/expo-ibero/resumen-sigma-delta-lab.docx))
-- 🛠️ Avance y pendientes de la interfaz: [`docs/TODO.md`](docs/TODO.md)
-- 👥 Protocolo de evaluación con estudiantes: [`docs/prueba-usuarios.md`](docs/prueba-usuarios.md)
+- 🌐 **Pruébalo en línea:** <https://anxol-zip.github.io/sigma-delta-lab/>. El backend vive en Render
+  ([documentación del API](https://sigma-delta-lab-api.onrender.com/docs)); si la página dice
+  «Despertando el servidor», espera hasta un minuto.
+- 📄 **Documentos de Expo Ibero (otoño 2026):** en [`docs/expo-ibero/`](docs/expo-ibero/), ver
+  [Documentación](#documentación).
+- 👥 Propuesta de usabilidad y protocolo de prueba con estudiantes: [`docs/desarrollo/`](docs/desarrollo/)
 
 **Materia:** Lenguajes de Computación · Otoño 2026
 
@@ -107,9 +109,9 @@ el entorno virtual quedó apuntando a la ruta vieja: `uv sync --reinstall` lo re
 
 ## Publicación (GitHub Pages + Render)
 
-- **Frontend:** GitHub Pages, publicado por `.github/workflows/pages.yml` cada vez que cambia
-  `frontend/` en `main` (en `https://anxol-zip.github.io/sigma-delta-lab/`).
-- **Backend:** Render, plan gratis, definido en `render.yaml`. Arranca con `despliegue.py`: es la
+- **Frontend:** GitHub Pages, en <https://anxol-zip.github.io/sigma-delta-lab/>. Lo publica
+  `.github/workflows/pages.yml` cada vez que cambia `frontend/` en `main`.
+- **Backend:** Render, plan gratis, en <https://sigma-delta-lab-api.onrender.com> (definido en `render.yaml`). Arranca con `despliegue.py`: es la
   misma app de `main.py` más CORS para el dominio de GitHub Pages; los endpoints no cambian.
 - El frontend recibe la URL del backend al compilar (`VITE_API_URL`, de la variable del repo
   `API_URL`). En local no hace falta: sigue usando el proxy `/api` de Vite.
@@ -144,8 +146,6 @@ activos de un AFND. El mapa de Puebla usa etiquetas ilustrativas, no distancias 
 El **Modo técnico** está apagado inicialmente y guarda tu preferencia en el navegador. Actívalo
 para ver actividades, endpoints, respuestas JSON y editar las reglas del autómata. Los módulos
 permanecen montados al cambiar de pestaña para conservar formularios y resultados.
-
-![Path Finder: ruta encontrada por A* en el mapa de ejemplo](docs/capturas/2-logistica.png)
 
 ### Los 3 apartados
 
@@ -198,12 +198,6 @@ frontend/
     └── apartados/                   # Lenguajes.jsx, Logistica.jsx, Performance.jsx
 ```
 
-### Capturas
-
-| Autómatas | Big-O |
-|---|---|
-| ![Autómatas: evaluación de cadenas y recorrido paso a paso](docs/capturas/1-lenguajes.png) | ![Big-O: comparativa de tiempo, nodos y memoria](docs/capturas/3-performance.png) |
-
 ## Cadenas y lenguajes (Actividades 3 y 4)
 
 Las dos actividades implementaban casi las mismas operaciones con rutas ligeramente distintas. Aquí
@@ -238,6 +232,24 @@ En `/docs`, los endpoints de `/lenguajes` traen precargado el ejercicio de la Ac
 | $LM$ | `/lenguajes/concatenar` · L y M | $\{b, aa, ab, bb, aaa, baa\}$ |
 | $M^2$ | `/lenguajes/concatenar` · M y M | $\{bb, aab, baa, aaaa\}$ |
 
+## Documentación
+
+### Expo Ibero (otoño 2026) — `docs/expo-ibero/`
+
+Versiones finales entregadas para la evaluación, ya con las correcciones del comité editorial.
+
+| Archivo | Qué es | Formato pedido |
+|---|---|---|
+| [`resumen-sigma-delta-lab.docx`](docs/expo-ibero/resumen-sigma-delta-lab.docx) | Resumen ejecutivo en la plantilla oficial (2 páginas hasta Conclusiones, declaración de IA, referencias y anexo) | Word |
+| [`poster_SDL.pptx`](docs/expo-ibero/poster_SDL.pptx) | Póster de 90 × 60 cm con el cintillo institucional | PowerPoint |
+| [`poster_SDL.pdf`](docs/expo-ibero/poster_SDL.pdf) | El mismo póster en PDF, para revisarlo sin PowerPoint | — |
+| [`licencia_SDL.pdf`](docs/expo-ibero/licencia_SDL.pdf) | Licencias de repositorio de los cuatro integrantes, firmadas y anexadas en un solo documento | PDF |
+
+### Desarrollo de la interfaz — `docs/desarrollo/`
+
+- [`propuesta-ux.md`](docs/desarrollo/propuesta-ux.md): propuesta de usabilidad (revisión experta).
+- [`prueba-usuarios.md`](docs/desarrollo/prueba-usuarios.md): protocolo para probar la interfaz con estudiantes.
+
 ## Estructura del proyecto
 
 ```
@@ -255,7 +267,12 @@ CL_evaluacion_02/
 │   ├── busqueda/           # Actividad 12
 │   └── pnp/                # Actividad 13
 ├── frontend/               # Checkpoint 2: interfaz React + Vite (ver arriba)
-├── docs/capturas/          # capturas de la interfaz usadas en este README
+├── docs/
+│   ├── expo-ibero/         # documentos entregados a Expo Ibero (ver Documentación)
+│   └── desarrollo/         # propuesta de usabilidad y protocolo de prueba con estudiantes
+├── despliegue.py           # arranque de producción (Render): la app de main.py con CORS
+├── render.yaml             # servicio del backend en Render
+├── .github/workflows/      # pages.yml: publica el frontend en GitHub Pages
 ├── pyproject.toml, uv.lock # dependencias (uv)
 └── .python-version         # Python 3.14
 ```
