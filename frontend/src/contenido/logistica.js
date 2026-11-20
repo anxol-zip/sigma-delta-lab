@@ -1,4 +1,5 @@
 export const logistica = {
+  titulo: 'Path Finder',
   aprender: 'Compara distintas formas de ir de un lugar a otro y de repartir pedidos visitando todos los lugares.',
   uso: 'Un GPS busca caminos; un servicio de reparto busca cómo visitar sus entregas y volver al inicio.',
   pasos: ['Deja el mapa de ejemplo y los lugares de origen y destino.', 'Pulsa Comparar los 5 algoritmos como primera acción.', 'Lee la tabla y pulsa Ver en el grafo para explorar una ruta.'],
@@ -11,7 +12,7 @@ export const logistica = {
   verGrafo: 'Ver en el grafo',
   resumen: 'Resumen de la comparación',
   viendo: 'En el grafo',
-  leyenda: 'Los círculos son lugares y las líneas son conexiones; el número de cada línea es su costo. Azul: origen. Rojo: destino y ruta, también marcada con línea gruesa. Los números pequeños indican el orden de visita cuando el cálculo lo reporta.',
+  leyenda: 'Los círculos son lugares y las líneas son conexiones; el número de cada línea es su costo. Cian: origen. Magenta: destino. La ruta encontrada se marca en lima y con línea gruesa. Los círculos ámbar con número indican el orden de visita cuando el cálculo lo reporta.',
 }
 export const lugaresPuebla = { A: 'Ibero', B: 'Angelópolis', C: 'La Paz', D: 'Atlixcáyotl', E: 'Centro', F: 'Estrella', G: 'Cholula', H: 'Analco', I: 'Zavaleta', J: 'Catedral' }
 export const explicarRuta = (r, nombre = (n) => n) => r.solucion
