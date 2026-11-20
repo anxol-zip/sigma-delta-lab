@@ -28,10 +28,10 @@ import Termino from './componentes/Termino'
 
 // Una entrada por pestaña; "componente" es la funcion de React que se dibuja en ella
 const APARTADOS = [
-  { id: 'inicio', numero: 'Σδ', titulo: 'Empieza aquí' },
-  { id: 'lenguajes', numero: 1, titulo: 'Lenguajes y reglas de validación', componente: Lenguajes },
-  { id: 'logistica', numero: 2, titulo: 'Logística y optimización', componente: Logistica },
-  { id: 'performance', numero: 3, titulo: 'Desempeño de algoritmos', componente: Performance },
+  { id: 'inicio', numero: 'Σδ', titulo: 'Empieza aquí', corto: 'Inicio' },
+  { id: 'lenguajes', numero: 1, titulo: 'Lenguajes y reglas de validación', corto: 'Lenguajes', componente: Lenguajes },
+  { id: 'logistica', numero: 2, titulo: 'Logística y optimización', corto: 'Rutas', componente: Logistica },
+  { id: 'performance', numero: 3, titulo: 'Desempeño de algoritmos', corto: 'Desempeño', componente: Performance },
 ]
 
 // Al abrir la pagina pregunta GET / al backend. Si responde, muestra cuantos endpoints
@@ -58,12 +58,73 @@ function EstadoApi() {
   return <p className={`api ${estado.tipo}`} role="status">{estado.texto}{tecnico && <small> {estado.tipo === 'en-linea' ? `${estado.endpoints} endpoints` : 'Backend: uv run fastapi dev'}</small>}</p>
 }
 
+// Portada: qué es, por qué se llama así y una tarjeta por módulo. Cada tarjeta es un
+// botón completo (no solo el texto), así el área de clic es grande también en celular.
+function Bienvenida({ abrirModulo }) {
+  return (
+    <div className="bienvenida">
+      <div className="bienvenida-hero">
+        <p className="marca" aria-hidden="true">Σδ</p>
+        <div>
+          <h2>{bienvenida.titulo}</h2>
+          <p>{bienvenida.descripcion}</p>
+          <p className="ayuda">{bienvenida.nombre}</p>
+        </div>
+      </div>
+      <ol className="tarjetas-modulo">
+        {bienvenida.modulos.map((m) => {
+          const apartado = APARTADOS.find((a) => a.id === m.id)
+          return (
+            <li key={m.id}>
+              <button type="button" className="tarjeta-modulo" onClick={() => abrirModulo(m.id)}>
+                <span className="numero">{apartado.numero}</span>
+                <strong>{apartado.titulo}</strong>
+                <span>{m.texto}</span>
+                <span className="prueba">{m.prueba}</span>
+                <span className="ir">{bienvenida.abrir} →</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="ayuda">{bienvenida.ruta}</p>
+      <button type="button" className="primario" onClick={() => abrirModulo('lenguajes')}>Empezar con el módulo 1</button>
+    </div>
+  )
+}
+
+// Al final de cada módulo: ir al anterior o al siguiente sin regresar hasta las pestañas
+// (en celular las pestañas quedan muy arriba después de un resultado largo).
+function NavegacionModulo({ actual, abrirModulo }) {
+  const i = APARTADOS.findIndex((a) => a.id === actual)
+  const anterior = APARTADOS[i - 1]
+  const siguiente = APARTADOS[i + 1]
+  return (
+    <nav className="navegacion-modulo" aria-label="Cambiar de módulo">
+      {anterior && <button type="button" onClick={() => abrirModulo(anterior.id)}>← {anterior.id === 'inicio' ? interfaz.inicio : `${interfaz.anterior}: ${anterior.titulo}`}</button>}
+      {siguiente && <button type="button" className="primario" onClick={() => abrirModulo(siguiente.id)}>{interfaz.siguiente}: {siguiente.titulo} →</button>}
+    </nav>
+  )
+}
+
 export default function App() {
   const [tecnico, setTecnico] = useState(() => { try { return localStorage.getItem('sigma-delta-modo-tecnico') === 'true' } catch { return false } })
   function cambiarModo(e) { const valor = e.target.checked; setTecnico(valor); try { localStorage.setItem('sigma-delta-modo-tecnico', String(valor)) } catch { /* almacenamiento no disponible */ } }
-  function abrirModulo(id) { setActivo(id); pestanas.current[id]?.focus() }
-  // id de la pestaña visible
-  const [activo, setActivo] = useState(APARTADOS[0].id)
+  // id de la pestaña visible. Se lee del hash (#logistica) para que un enlace o recargar
+  // la página abra el mismo módulo; si el hash no es un módulo, se abre "Empieza aquí".
+  const [activo, setActivo] = useState(() => {
+    const hash = window.location.hash.slice(1)
+    return APARTADOS.some((a) => a.id === hash) ? hash : APARTADOS[0].id
+  })
+  // Cada cambio de pestaña actualiza el hash sin agregar una entrada al historial
+  useEffect(() => { window.history.replaceState(null, '', `#${activo}`) }, [activo])
+  // Desde un botón dentro del contenido (portada, "Siguiente módulo"): además de cambiar
+  // de pestaña, sube al inicio de la página y deja el foco en la pestaña nueva.
+  function abrirModulo(id) {
+    setActivo(id)
+    window.scrollTo({ top: 0 })
+    pestanas.current[id]?.focus({ preventScroll: true })
+  }
   // referencias a los botones de las pestañas, para poder darles el foco con el teclado
   const pestanas = useRef({})
 
@@ -98,7 +159,8 @@ export default function App() {
               aria-selected={activo === a.id} aria-controls={`panel-${a.id}`}
               tabIndex={activo === a.id ? 0 : -1}
               onClick={() => setActivo(a.id)} onKeyDown={(e) => teclado(e, i)}>
-              <span className="numero">{a.numero}</span> {a.titulo}
+              {/* en celular se muestra el nombre corto para que quepan las 4 pestañas */}
+              <span className="numero">{a.numero}</span> <span className="titulo-largo">{a.titulo}</span><span className="titulo-corto">{a.corto}</span>
             </button>
           ))}
         </nav>
@@ -110,15 +172,15 @@ export default function App() {
             solo trata como componente a los nombres que empiezan con mayuscula. */}
         {APARTADOS.map(({ id, componente: Componente }) => (
           <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={activo !== id}>
-            {id === 'inicio' ? <div className="apartado bienvenida"><h2>{bienvenida.titulo}</h2><p>{bienvenida.descripcion}</p><p>{bienvenida.nombre}</p><ol>{bienvenida.modulos.map((texto) => <li key={texto}>{texto}</li>)}</ol><p>{bienvenida.ruta}</p><button type="button" className="primario" onClick={() => abrirModulo('lenguajes')}>Empezar con el módulo 1</button></div> : <Componente />}
+            {id === 'inicio' ? <Bienvenida abrirModulo={abrirModulo} /> : <><Componente /><NavegacionModulo actual={id} abrirModulo={abrirModulo} /></>}
           </section>
         ))}
         <details className="glosario"><summary>Consultar el glosario</summary><div className="terminos">{Object.keys(glosario).map((id) => <Termino key={id} id={id} />)}</div></details>
       </main>
 
       <footer className="pie">
-        Angel Rugerio Jiménez · Axel García Arellano · Diego Navarro Sánchez · Yohualli Ollin Luna Reyes —
-        {tecnico && <>Backend FastAPI (Checkpoint 1) · Frontend React + Vite (Checkpoint 2) · <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Documentación del API (/docs)</a></>}
+        Angel Rugerio Jiménez · Axel García Arellano · Diego Navarro Sánchez · Yohualli Ollin Luna Reyes
+        {tecnico && <> — Backend FastAPI (Checkpoint 1) · Frontend React + Vite (Checkpoint 2) · <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Documentación del API (/docs)</a></>}
       </footer>
     </ModoTecnicoContext>
   )

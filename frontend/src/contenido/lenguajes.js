@@ -7,6 +7,11 @@ export const lenguajes = {
   automata: 'Un autómata es una máquina de reglas: empieza en un estado y cambia al leer cada letra. Un AFD sigue un único camino. Un AFND puede seguir varios: acepta si al menos uno termina en un estado final. Una transición ε cambia de estado sin leer una letra.',
   tablaPrincipiante: 'Carga un ejemplo y observa las reglas en la tabla: cada fila es un estado y cada columna indica qué pasa al leer una letra. En modo técnico puedes editar las reglas.',
   tabla: 'Puedes editar las reglas en la tabla JSON. Cada fila es un estado y cada letra indica a qué estado ir. También puedes empezar con Cargar ejemplo.',
+  complemento: 'Todas las que faltan: las palabras que se pueden escribir con el alfabeto, hasta k letras, y que no están en L.',
+  etiquetaK: { complemento: 'Largo máximo k (letras)', kleene: 'Repeticiones máximas k' },
+  etiquetaSigma: 'Alfabeto Σ: letras permitidas (ej. a, b)',
+  desactualizado: 'Cambiaste el autómata o las palabras después de evaluar: estos resultados son de la versión anterior. Pulsa «Evaluar cadenas» otra vez.',
+  pasoAPaso: 'Paso a paso',
   errorCadena: 'Escribe al menos una letra en x y, si vas a juntar dos palabras, también en y.',
   errorTabla: 'Revisa la tabla: cada estado debe tener un objeto de símbolos y destinos. Carga un ejemplo para ver el formato.',
 }
@@ -24,6 +29,8 @@ export const explicarCadena = (resultado) => Array.isArray(resultado)
   : `La palabra obtenida es ${resultado === '' ? 'λ (sin letras)' : `“${resultado}”`}; tiene ${[...resultado].length} símbolos.`
 export const recorridoAutomata = {
   leyenda: '→ estado inicial · doble círculo: estado final · círculo grueso: estado activo. Las flechas indican qué letra cambia el estado; ε no lee ninguna.',
+  inicioBoton: 'Al inicio',
+  finalBoton: 'Al final',
   paso: (paso, total) => `Paso ${paso} de ${total} registrados.`,
   inicio: (activos) => `Antes de leer: estados activos ${activos.join(', ') || 'ninguno'}.`,
   lectura: (actual) => `Leyó “${actual.simbolo}” y pasó de ${actual.origen.join(', ') || 'ninguno'} a ${actual.destino.join(', ') || 'ningún estado'}.`,
