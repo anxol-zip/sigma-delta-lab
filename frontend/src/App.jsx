@@ -18,7 +18,7 @@
 // atributo hidden). Si se desmontaran, React borraría su estado y el usuario perdería
 // lo que ya capturó o calculó.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { obtener } from './api'
 import Lenguajes from './apartados/Lenguajes'
 import Logistica from './apartados/Logistica'
@@ -40,26 +40,43 @@ const APARTADOS = [
 
 // Pregunta GET / al backend al abrir la página. Si no responde, ofrece reintentar en vez
 // de solo mostrar un error (Nielsen #9: ayudar a recuperarse del error).
+// En producción el backend vive en Render (plan gratis): se apaga tras 15 min sin uso y
+// tarda cerca de un minuto en despertar. Ahí, si la respuesta tarda o falla, se avisa
+// "Despertando el servidor" y se reintenta sola unas veces antes de mostrar "Sin servidor".
+// En local (sin VITE_API_URL) no hay reintentos: si falla, es que el backend no está corriendo.
+const EN_PRODUCCION = Boolean(import.meta.env.VITE_API_URL)
+const REINTENTOS = EN_PRODUCCION ? 8 : 0      // 8 reintentos cada 8 s ≈ 1 minuto
+
+// Pregunta GET / al backend y avisa cada cambio con alCambiar({ tipo, ... }).
+function vigilarServidor(alCambiar, intento = 0) {
+  const lento = EN_PRODUCCION && setTimeout(() => alCambiar((e) => (e.tipo === 'revisando' ? { tipo: 'despertando' } : e)), 4000)
+  obtener('/')
+    .then((datos) => alCambiar({ tipo: 'en-linea', endpoints: Object.keys(datos.endpoints).length }))
+    .catch(() => {
+      if (intento < REINTENTOS) {
+        alCambiar({ tipo: 'despertando' })
+        setTimeout(() => vigilarServidor(alCambiar, intento + 1), 8000)
+      } else {
+        alCambiar({ tipo: 'fuera' })
+      }
+    })
+    .finally(() => clearTimeout(lento))
+}
+
 function EstadoApi() {
   const tecnico = useModoTecnico()
   const [estado, setEstado] = useState({ tipo: 'revisando' })
 
-  // el estado solo cambia cuando llega la respuesta (o el error) del servidor
-  const consultar = useCallback(() => {
-    obtener('/')
-      .then((datos) => setEstado({ tipo: 'en-linea', endpoints: Object.keys(datos.endpoints).length }))
-      .catch(() => setEstado({ tipo: 'fuera' }))
-  }, [])
   function revisar() {
     setEstado({ tipo: 'revisando' })
-    consultar()
+    vigilarServidor(setEstado)
   }
 
   // useEffect con [] = se ejecuta una sola vez, cuando el componente aparece en pantalla
-  useEffect(() => { consultar() }, [consultar])
+  useEffect(() => { vigilarServidor(setEstado) }, [])
 
-  const texto = { revisando: interfaz.conectando, 'en-linea': interfaz.conectado, fuera: interfaz.desconectado }[estado.tipo]
-  // tipo se usa como clase de CSS: .api.en-linea (lima) o .api.fuera (magenta)
+  const texto = { revisando: interfaz.conectando, despertando: interfaz.despertando, 'en-linea': interfaz.conectado, fuera: interfaz.desconectado }[estado.tipo]
+  // tipo se usa como clase de CSS: .api.en-linea (lima), .api.despertando (ámbar) o .api.fuera (magenta)
   return (
     <p className={`api ${estado.tipo}`} role="status">
       {texto}
@@ -215,7 +232,7 @@ export default function App() {
         <strong>Sigma&amp;Delta Lab</strong>
         <span>Proyecto Integrador de Lenguajes de Computación, Ibero Puebla, otoño 2026.</span>
         <span>Hecho por Angel Rugerio Jiménez, Axel García Arellano, Diego Navarro Sánchez y Yohualli Ollin Luna Reyes.</span>
-        {tecnico && <span>Backend FastAPI (Checkpoint 1) y frontend React + Vite (Checkpoint 2). <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Documentación del API (/docs)</a></span>}
+        {tecnico && <span>Backend FastAPI (Checkpoint 1) y frontend React + Vite (Checkpoint 2). <a href={`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'}/docs`} target="_blank" rel="noreferrer">Documentación del API (/docs)</a></span>}
       </footer>
     </ModoTecnicoContext>
   )
