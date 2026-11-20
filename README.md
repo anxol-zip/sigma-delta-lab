@@ -105,6 +105,26 @@ interfaz trae sus fuentes empaquetadas (`@fontsource`) para funcionar sin intern
 `uv run fastapi dev` responde `Failed to spawn: fastapi` después de mover o renombrar la carpeta,
 el entorno virtual quedó apuntando a la ruta vieja: `uv sync --reinstall` lo repara.
 
+## Publicación (GitHub Pages + Render)
+
+- **Frontend:** GitHub Pages, publicado por `.github/workflows/pages.yml` cada vez que cambia
+  `frontend/` en `main` (en `https://anxol-zip.github.io/sigma-delta-lab/`).
+- **Backend:** Render, plan gratis, definido en `render.yaml`. Arranca con `despliegue.py`: es la
+  misma app de `main.py` más CORS para el dominio de GitHub Pages; los endpoints no cambian.
+- El frontend recibe la URL del backend al compilar (`VITE_API_URL`, de la variable del repo
+  `API_URL`). En local no hace falta: sigue usando el proxy `/api` de Vite.
+- Render apaga el servicio tras 15 minutos sin uso y tarda cerca de un minuto en despertar. Mientras,
+  la interfaz muestra «Despertando el servidor» y reintenta sola.
+
+Configuración inicial (una sola vez):
+
+1. En Render: **New → Blueprint**, elegir este repo y aplicar `render.yaml`. Anotar la URL del
+   servicio (p. ej. `https://sigma-delta-lab-api.onrender.com`) y comprobar que `/docs` abre.
+2. En GitHub, **Settings → Pages → Source: GitHub Actions**.
+3. En GitHub, **Settings → Secrets and variables → Actions → Variables**: crear `API_URL` con la URL
+   de Render, sin `/` al final.
+4. **Actions → Publicar frontend en GitHub Pages → Run workflow**.
+
 ## Frontend (Checkpoint 2)
 
 Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. Vite reenvía las
