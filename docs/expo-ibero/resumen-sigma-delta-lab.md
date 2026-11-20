@@ -4,13 +4,13 @@
 > Versión de entrega: [`resumen-sigma-delta-lab.pdf`](resumen-sigma-delta-lab.pdf) · editable: [`resumen-sigma-delta-lab.docx`](resumen-sigma-delta-lab.docx).
 > Este Markdown es un espejo para leerlo en GitHub; si difiere del PDF, manda el PDF.
 
-**Autores:** Rugerio Jiménez Angel\*, García Arellano Axel, Navarro Sánchez Diego, Luna Reyes Yohualli Ollin (quinto semestre en Ingeniería en Sistemas Computacionales)¹; Vázquez Mora Paulo Daniel (profesor responsable)¹. ¹Universidad Iberoamericana Puebla, San Andrés Cholula, Puebla, México.
+**Autores:** Rugerio Jiménez Angel, García Arellano Axel, Navarro Sánchez Diego, Luna Reyes Yohualli Ollin\* (quinto semestre en Ingeniería en Sistemas Computacionales)¹; Vázquez Mora Paulo Daniel (profesor responsable)¹. ¹Universidad Iberoamericana Puebla, San Andrés Cholula, Puebla, México.
 
 **Palabras clave:** Autómatas finitos, Complejidad algorítmica, Explicabilidad
 
-**Autor corresponsal:** 201720@iberopuebla.mx
+**Autor corresponsal:** Yohualli Ollin Luna Reyes, 189670@iberopuebla.mx
 
-## Introducción y objetivos
+## Introducción
 
 Los lenguajes formales, los autómatas finitos y las clases de complejidad son la base de herramientas que un ingeniero usa a diario, como los analizadores léxicos de un compilador, los validadores de formatos de entrada y el cálculo de rutas [1], [2]. Sin embargo, suelen enseñarse en notación matemática y resolverse a mano, lo que vuelve abstracto su aprendizaje para quien acaba de ingresar a Ingeniería en Sistemas Computacionales o para un estudiante de preparatoria interesado en el área: sin experimentar, es difícil intuir por qué un autómata rechaza una cadena o por qué un problema tarda millones de veces más que otro al crecer su entrada.
 
@@ -23,7 +23,7 @@ El sistema se construyó en tres etapas. En la primera (Checkpoint 1), los endpo
 La arquitectura sigue tres capas (Figura 1): cómputo determinista, donde la misma entrada produce siempre el mismo resultado; interpretación, que traduce ese resultado a elementos legibles; e interfaz gráfica, con formularios, tablas, un grafo con la ruta resaltada y gráficas comparativas, diseñada con WCAG 2.2 nivel AA [5] y las heurísticas de Nielsen [6].
 
 ![Figura 1](fig1-arquitectura.png)
-*Figura 1. Arquitectura de Sigma&Delta Lab. La caja punteada es la capa con LLM propuesta como trabajo futuro.*
+*Figura 1. Arquitectura de Sigma&Delta Lab. Los recuadros punteados agrupan el frontend y el backend; el bloque gris es la capa con LLM propuesta como trabajo futuro.*
 
 En el módulo de logística, A\* expande el nodo con menor función de evaluación [7]:
 
@@ -35,9 +35,9 @@ $$R(n) = (n - 1)! \qquad (2)$$
 
 recorridos, por lo que es NP-difícil [2]. Cada algoritmo se ejecutó sobre grafos completos de 5, 10 y 15 nodos generados con semilla fija, midiendo el tiempo con perf_counter y, en una segunda ejecución, el pico de memoria con tracemalloc.
 
-## Resultados y discusión
+## Resultados y Discusión
 
-Las operaciones con lenguajes y el evaluador de autómatas se contrastaron con los ejercicios resueltos en el curso, y Dijkstra y el agente viajero exacto coincidieron en todos los casos con dos implementaciones independientes (Floyd-Warshall y Held-Karp). La Tabla 1 resume la comparativa que la plataforma reproduce en su pestaña de desempeño (Figura 4, anexo).
+Las operaciones con lenguajes y el evaluador de autómatas se contrastaron con los ejercicios resueltos en el curso, y Dijkstra y el agente viajero exacto coincidieron en todos los casos con dos implementaciones independientes (Floyd-Warshall y Held-Karp). La Tabla 1 resume la comparativa que la plataforma reproduce en su pestaña Big-O (Figura 4, anexo).
 
 **Tabla 1.** Desempeño medido sobre grafos completos con semilla fija (nodos recorridos / tiempo en ms).
 
@@ -69,7 +69,7 @@ Sigma&Delta Lab cumple su propósito central: que un usuario sin formación prev
 
 ## Declaración de uso de IA
 
-Este trabajo se desarrolló con apoyo de Claude Code (Anthropic), un asistente de programación basado en un modelo de lenguaje, usado de forma dirigida y supervisada por el equipo. Cada tarea se le planteó a partir de los temas vistos en clase, de las actividades previas del curso y de las referencias citadas; el equipo revisó, probó y corrigió el código y el texto generados, validó los resultados contra los ejercicios resueltos en clase y asume la responsabilidad total de su contenido. La herramienta no sustituyó el diseño, las decisiones ni la verificación del sistema.
+Este trabajo se desarrolló con apoyo de Claude Code (Anthropic), un asistente de programación basado en un modelo de lenguaje, usado de forma dirigida y supervisada por el equipo. Cada tarea se le planteó a partir de los temas vistos en clase, de las actividades previas del curso y de las referencias citadas; el equipo revisó, probó y corrigió el código y el texto generados, validó los resultados contra los ejercicios resueltos en clase y asume la responsabilidad total de su contenido. En la última etapa también se usó para proponer y programar el rediseño visual de la interfaz en React con Vite, a partir de los principios de Interacción Persona-Máquina vistos en clase (contraste, jerarquía visual, lenguaje claro y las heurísticas de Nielsen [6]); el equipo lo revisó con el sistema en funcionamiento. La herramienta no sustituyó las decisiones ni la verificación del sistema.
 
 ## Referencias
 
@@ -87,11 +87,11 @@ Este trabajo se desarrolló con apoyo de Claude Code (Anthropic), un asistente d
 ## Anexo
 
 ![Figura 2](../capturas/1-lenguajes.png)
-*Figura 2. Módulo 1, lenguajes y reglas de validación: operaciones con lenguajes y evaluador de autómatas.*
+*Figura 2. Módulo Autómatas: evaluación de cadenas en un AFD y recorrido paso a paso del autómata.*
 
 ![Figura 3](../capturas/2-logistica.png)
-*Figura 3. Módulo 2, logística y optimización: grafo ponderado con la ruta resaltada y tarjetas de resultado.*
+*Figura 3. Módulo Path Finder: ruta encontrada por A* en el mapa de ejemplo, con el orden de visita y sus métricas.*
 
 ![Figura 4](../capturas/3-performance.png)
-*Figura 4. Módulo 3, desempeño de algoritmos: comparativa P vs NP vs heurística.*
+*Figura 4. Módulo Big-O: tiempo, nodos y memoria de los cinco algoritmos con 5, 10 y 15 nodos.*
 
