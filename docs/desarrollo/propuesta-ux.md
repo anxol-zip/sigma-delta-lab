@@ -1,7 +1,7 @@
 # Propuesta de usabilidad — interfaz de Sigma&Delta Lab
 
 **Rama:** `feature/ui-usabilidad` (desde `main` en `0d84634`) · **Fecha:** 2026-11-17 ·
-**Base:** el trabajo de Yohualli en `feature/ui-guia` ([TODO](TODO.md))
+**Base:** el trabajo de Yohualli en `feature/ui-guia`
 
 La guía para principiantes ya existe y funciona: glosario en línea, "¿Qué pasó?", modo técnico,
 ejemplos con contexto. Esta revisión no la reemplaza; corrige lo que en uso real estorbaba: muros de
@@ -84,7 +84,7 @@ Revisión con el sitio corriendo (backend + Vite) en Chromium a 1440 px y 390 px
 
 ## Pendiente
 
-- Prueba con 3–5 usuarios ([TODO](TODO.md#p2--probar-con-usuarios-reales)): sigue siendo lo que
+- Prueba con 3–5 usuarios ([protocolo](prueba-usuarios.md)): sigue siendo lo que
   más valdría antes de la expo. Estas decisiones son de revisión experta, no de usuarios reales.
 - Los motivos de rechazo que redacta el backend no llevan acentos ("termino", "SI"); se corrigen
   en el backend.

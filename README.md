@@ -4,10 +4,14 @@ Plataforma web para que estudiantes de nuevo ingreso experimenten con lenguajes 
 búsqueda de rutas y complejidad algorítmica. Proyecto Integrador de Lenguajes de Computación
 (antes *Reto Integrador, Examen parcial #2*).
 
-- 📄 Resumen para Expo Ibero: [`docs/expo-ibero/`](docs/expo-ibero/resumen-sigma-delta-lab.md)
-  ([PDF](docs/expo-ibero/resumen-sigma-delta-lab.pdf) · [DOCX](docs/expo-ibero/resumen-sigma-delta-lab.docx))
-- 🛠️ Avance y pendientes de la interfaz: [`docs/TODO.md`](docs/TODO.md)
-- 👥 Protocolo de evaluación con estudiantes: [`docs/prueba-usuarios.md`](docs/prueba-usuarios.md)
+- 🌐 **Pruébalo en línea:** <https://anxol-zip.github.io/sigma-delta-lab/>. El backend vive en Render
+  ([documentación del API](https://sigma-delta-lab-api.onrender.com/docs)); si la página dice
+  «Despertando el servidor», espera hasta un minuto.
+- 📄 **Documentos de Expo Ibero (otoño 2026):** en [`docs/expo-ibero/`](docs/expo-ibero/), ver
+  [Documentación](#documentación).
+- 👥 Propuesta de usabilidad y protocolo de prueba con estudiantes: [`docs/desarrollo/`](docs/desarrollo/)
+
+![Portada de Sigma&Delta Lab: «¿Listo para explorar los lenguajes de computación?» con Σ y δ en neón](docs/capturas/0-inicio.png)
 
 **Materia:** Lenguajes de Computación · Otoño 2026
 
@@ -18,24 +22,32 @@ búsqueda de rutas y complejidad algorítmica. Proyecto Integrador de Lenguajes 
 | Diego Navarro Sánchez | 202497 |
 | Yohualli Ollin Luna Reyes | 189670 |
 
+**Contenido:** [Descripción](#descripción) · [Cómo correr y probar](#cómo-correr-y-probar) ·
+[Publicación](#publicación-github-pages--render) · [Frontend](#frontend-checkpoint-2) ·
+[Endpoints](#endpoints-por-módulo) · [Documentación](#documentación) ·
+[Estructura del proyecto](#estructura-del-proyecto)
+
 ---
 
 ## Descripción
 
-Backend consolidado en **FastAPI** de la plataforma web del Reto Integrador. Reúne en un solo
-servicio todos los endpoints desarrollados en las actividades del periodo, a partir de la
-Actividad 3: las operaciones sobre cadenas y lenguajes de las **Actividades 3 y 4**, los autómatas
-de la **Actividad 6**, el análisis de complejidad de la **Actividad 11**, la búsqueda informada de la
-**Actividad 12** y los algoritmos P, NP y con heurística de la **Actividad 13**.
+El repositorio tiene las dos partes de la plataforma:
+
+- **Backend en FastAPI** (raíz del repo y `src/`): reúne en un solo servicio los endpoints de las
+  actividades del periodo: cadenas y lenguajes (**Actividades 3 y 4**), autómatas (**Actividad 6**),
+  análisis de complejidad (**Actividad 11**), búsqueda informada (**Actividad 12**) y algoritmos P,
+  NP y con heurística (**Actividad 13**). Todo el cálculo vive aquí.
+- **Frontend en React + Vite** (`frontend/`): la interfaz para estudiantes, con tres módulos
+  (**Autómatas**, **Path Finder** y **Big-O**) que llaman a esos endpoints y explican cada resultado.
 
 | Checkpoint | Qué se entregó |
 |---|---|
 | 1 | Backend consolidado (FastAPI, raíz del repo y `src/`) |
-| 2 | Frontend en **React + Vite** (`frontend/`): una pestaña por cada uno de los 3 apartados, con formularios, tablas, el dibujo del grafo y gráficas para evaluar el sistema. Ver [Frontend](#frontend-checkpoint-2) |
+| 2 | Frontend en **React + Vite** (`frontend/`): una pestaña por módulo (Autómatas, Path Finder y Big-O), con formularios, tablas, el dibujo del grafo y gráficas para evaluar el sistema. Ver [Frontend](#frontend-checkpoint-2) |
 
-## Endpoints por apartado de la plataforma
+## Endpoints por módulo
 
-### 1. Lenguajes y reglas de validación
+### Autómatas (lenguajes y reglas de validación)
 
 | Endpoint | Método | Actividad | Qué hace |
 |---|---|---|---|
@@ -52,7 +64,7 @@ de la **Actividad 6**, el análisis de complejidad de la **Actividad 11**, la b�
 | `/afd/evaluar` | POST | 6 | Evalúa cadenas sobre un AFD |
 | `/afn/evaluar` | POST | 6 | Evalúa cadenas sobre un AFND, con o sin transiciones ε (AFND-ε) |
 
-### 2. Logística y optimización
+### Path Finder (logística y optimización)
 
 | Endpoint | Método | Actividad | Qué hace |
 |---|---|---|---|
@@ -63,7 +75,7 @@ de la **Actividad 6**, el análisis de complejidad de la **Actividad 11**, la b�
 | `/grafos/tsp-voraz` | POST | 13 | Agente viajero con heurística voraz (vecino más cercano) |
 | `/grafos/sintetico` | POST | 13 | Genera un grafo ponderado aleatorio para probar los anteriores |
 
-### 3. Performance de algoritmos
+### Big-O (desempeño de algoritmos)
 
 | Endpoint | Método | Actividad | Qué hace |
 |---|---|---|---|
@@ -91,7 +103,7 @@ de todos los endpoints.
 
 ### Frontend
 
-Requiere además [Node.js](https://nodejs.org/) 20 o más reciente. Con el backend corriendo en el
+Requiere además [Node.js](https://nodejs.org/) 22 o más reciente (o 20.19+). Con el backend corriendo en el
 puerto **8000** (`uv run fastapi dev`), en otra terminal:
 
 ```bash
@@ -107,10 +119,11 @@ el entorno virtual quedó apuntando a la ruta vieja: `uv sync --reinstall` lo re
 
 ## Publicación (GitHub Pages + Render)
 
-- **Frontend:** GitHub Pages, publicado por `.github/workflows/pages.yml` cada vez que cambia
-  `frontend/` en `main` (en `https://anxol-zip.github.io/sigma-delta-lab/`).
-- **Backend:** Render, plan gratis, definido en `render.yaml`. Arranca con `despliegue.py`: es la
-  misma app de `main.py` más CORS para el dominio de GitHub Pages; los endpoints no cambian.
+- **Frontend:** GitHub Pages, en <https://anxol-zip.github.io/sigma-delta-lab/>. Lo publica
+  `.github/workflows/pages.yml` cada vez que cambia `frontend/` en `main`.
+- **Backend:** Render, plan gratis, en <https://sigma-delta-lab-api.onrender.com> (definido en
+  `render.yaml`). Arranca con `despliegue.py`: es la misma app de `main.py` más CORS para el dominio
+  de GitHub Pages; los endpoints no cambian.
 - El frontend recibe la URL del backend al compilar (`VITE_API_URL`, de la variable del repo
   `API_URL`). En local no hace falta: sigue usando el proxy `/api` de Vite.
 - Render apaga el servicio tras 15 minutos sin uso y tarda cerca de un minuto en despertar. Mientras,
@@ -127,9 +140,10 @@ Configuración inicial (una sola vez):
 
 ## Frontend (Checkpoint 2)
 
-Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. Vite reenvía las
-llamadas a `/api/...` hacia `http://127.0.0.1:8000` (proxy en `frontend/vite.config.js`), así que el
-navegador ve un solo origen: **el backend no se modificó** y no necesita CORS. En la barra superior, un
+Interfaz web en **React 19 + Vite** que consume el backend del Checkpoint 1. En local, Vite reenvía
+las llamadas a `/api/...` hacia `http://127.0.0.1:8000` (proxy en `frontend/vite.config.js`), así que
+el navegador ve un solo origen y no hace falta CORS; en producción se usa `despliegue.py` (ver
+[Publicación](#publicación-github-pages--render)). Los endpoints del backend no se modificaron. En la barra superior, un
 indicador dice si el servidor está en línea (con **Reintentar** si no responde); en modo técnico también
 muestra cuántos endpoints expone.
 
@@ -147,7 +161,7 @@ permanecen montados al cambiar de pestaña para conservar formularios y resultad
 
 ![Path Finder: ruta encontrada por A* en el mapa de ejemplo](docs/capturas/2-logistica.png)
 
-### Los 3 apartados
+### Los 3 módulos
 
 | Pestaña | Componentes de la GUI | Endpoints que usa |
 |---|---|---|
@@ -195,7 +209,8 @@ frontend/
     ├── formato.js                   # "λ, a, b" ↔ ["", "a", "b"] y formato de números
     ├── componentes/                 # Hero, Miniaturas, Glosario, Termino, Introduccion, Panel,
     │                                # Estado, Respuesta, Conjunto, Grafo (SVG), RecorridoAutomata, Barras
-    └── apartados/                   # Lenguajes.jsx, Logistica.jsx, Performance.jsx
+    └── apartados/                   # Lenguajes.jsx (Autómatas), Logistica.jsx (Path Finder),
+                                     # Performance.jsx (Big-O)
 ```
 
 ### Capturas
@@ -209,7 +224,7 @@ frontend/
 Las dos actividades implementaban casi las mismas operaciones con rutas ligeramente distintas. Aquí
 viven en un solo módulo (`src/lenguajes/`), con una ruta por operación:
 
-| Actividad 3 | Actividad 4 | Evaluación 2 |
+| Actividad 3 | Actividad 4 | Sigma&Delta Lab |
 |---|---|---|
 | `/Cadenas/concatenar/{x}/{y}` | `/cadenas/concatenar/{x}/{y}` | `/cadenas/concatenar/{x}/{y}` |
 | `/Cadenas/unir/{x}/{y}` | — | `/cadenas/unir/{x}/{y}` |
@@ -238,10 +253,28 @@ En `/docs`, los endpoints de `/lenguajes` traen precargado el ejercicio de la Ac
 | $LM$ | `/lenguajes/concatenar` · L y M | $\{b, aa, ab, bb, aaa, baa\}$ |
 | $M^2$ | `/lenguajes/concatenar` · M y M | $\{bb, aab, baa, aaaa\}$ |
 
+## Documentación
+
+### Expo Ibero (otoño 2026) — `docs/expo-ibero/`
+
+Versiones finales entregadas para la evaluación, ya con las correcciones del comité editorial.
+
+| Archivo | Qué es | Formato pedido |
+|---|---|---|
+| [`resumen-sigma-delta-lab.docx`](docs/expo-ibero/resumen-sigma-delta-lab.docx) | Resumen ejecutivo en la plantilla oficial (2 páginas hasta Conclusiones, declaración de IA, referencias y anexo) | Word |
+| [`poster_SDL.pptx`](docs/expo-ibero/poster_SDL.pptx) | Póster de 90 × 60 cm con el cintillo institucional | PowerPoint |
+| [`poster_SDL.pdf`](docs/expo-ibero/poster_SDL.pdf) | El mismo póster en PDF, para revisarlo sin PowerPoint | — |
+| [`licencia_SDL.pdf`](docs/expo-ibero/licencia_SDL.pdf) | Licencias de repositorio de los cuatro integrantes, firmadas y anexadas en un solo documento | PDF |
+
+### Desarrollo de la interfaz — `docs/desarrollo/`
+
+- [`propuesta-ux.md`](docs/desarrollo/propuesta-ux.md): propuesta de usabilidad (revisión experta).
+- [`prueba-usuarios.md`](docs/desarrollo/prueba-usuarios.md): protocolo para probar la interfaz con estudiantes.
+
 ## Estructura del proyecto
 
 ```
-CL_evaluacion_02/
+sigma-delta-lab/
 ├── main.py                 # crea la app y conecta los endpoints de los 5 módulos
 ├── ALGORITMOS.md           # documentación de los algoritmos de la Actividad 13
 ├── src/
@@ -255,7 +288,13 @@ CL_evaluacion_02/
 │   ├── busqueda/           # Actividad 12
 │   └── pnp/                # Actividad 13
 ├── frontend/               # Checkpoint 2: interfaz React + Vite (ver arriba)
-├── docs/capturas/          # capturas de la interfaz usadas en este README
+├── docs/
+│   ├── expo-ibero/         # documentos entregados a Expo Ibero (ver Documentación)
+│   ├── desarrollo/         # propuesta de usabilidad y protocolo de prueba con estudiantes
+│   └── capturas/           # capturas de la interfaz usadas en este README
+├── despliegue.py           # arranque de producción (Render): la app de main.py con CORS
+├── render.yaml             # servicio del backend en Render
+├── .github/workflows/      # pages.yml: publica el frontend en GitHub Pages
 ├── pyproject.toml, uv.lock # dependencias (uv)
 └── .python-version         # Python 3.14
 ```
