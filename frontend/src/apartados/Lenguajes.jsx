@@ -119,7 +119,7 @@ function OperacionesLenguaje() {
   const usa = (campo) => operacion.usa.includes(campo)
 
   function ejecutar() {
-    // Se mandan siempre los 4 campos del modelo Lenguaje (src/lenguajes/esquemas.py);
+    // Se mandan siempre los 4 campos del modelo Lenguaje (backend/src/lenguajes/esquemas.py);
     // cada endpoint del backend lee solo los que necesita.
     const cuerpo = { L: leerLista(L), M: leerLista(M), sigma: leerLista(sigma), k: Number(k) }
     llamada.ejecutar(() => enviar(`/lenguajes/${operacion.id}`, cuerpo).then((datos) => ({ ...datos, operacion })))
@@ -187,7 +187,7 @@ function OperacionesLenguaje() {
 // ---------------------------------------------------------------------------
 
 // Automatas de ejemplo para no tener que escribir la tabla desde cero.
-// El AFD y el AFND son los ejemplos del esquema de la Actividad 6 (src/automatas/__init__.py);
+// El AFD y el AFND son los ejemplos del esquema de la Actividad 6 (backend/src/automatas/__init__.py);
 // el AFND-ε se agrego aqui para mostrar la columna de transiciones vacias.
 // tabla[estado][simbolo] = destino   (AFD: un estado;  AFND: lista de estados)
 const EJEMPLOS_AUTOMATA = {

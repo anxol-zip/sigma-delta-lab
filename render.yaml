@@ -1,6 +1,8 @@
 # Backend de Sigma&Delta Lab en Render (plan gratis). Se crea con New > Blueprint y este repo.
+# rootDir: Render construye y arranca dentro de backend/, y solo redespliega cuando cambia algo ahí.
 # uv instala Python 3.14 por su cuenta si la imagen de Render trae otra versión.
 # despliegue.py = la misma app de main.py con CORS para el frontend en GitHub Pages.
+# Detalles en DEPLOY.md.
 services:
   - type: web
     name: sigma-delta-lab-api
@@ -8,6 +10,7 @@ services:
     plan: free
     region: ohio
     branch: main
+    rootDir: backend
     buildCommand: pip install uv && uv sync --frozen
     startCommand: uv run --frozen uvicorn despliegue:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /

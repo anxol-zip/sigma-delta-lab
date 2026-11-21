@@ -1,9 +1,9 @@
-# Actividad 13 — Algoritmos P, NP y con heurística
+# Algoritmos de grafos: Dijkstra y agente viajero (P, NP y heurística)
 
-**Materia:** Lenguajes de Computación · Otoño 2026 · Angel Rugerio Jiménez (201720)
-
-Este documento explica los tres algoritmos de la actividad, el generador de grafos y las pruebas con
-grafos de 5, 10 y 15 nodos. Cómo correr el servicio está en el [README](./README.md).
+Documenta el paquete [`src/pnp/`](./src/pnp/) del backend: Dijkstra (clase P), el agente viajero exacto
+(NP-difícil) y su versión voraz, el generador de grafos sintéticos y cómo se miden tiempo y memoria,
+con pruebas sobre grafos de 5, 10 y 15 nodos. Son los algoritmos que usan los módulos **Path Finder** y
+**Big-O** de la interfaz. Cómo correr el servicio está en el [README del backend](./README.md).
 
 ## 1. Clases P y NP
 
@@ -22,7 +22,7 @@ grafos de 5, 10 y 15 nodos. Cómo correr el servicio está en el [README](./READ
 > ("¿existe un recorrido de costo $\le K$?") es NP-completa: dado un recorrido, verificarlo es solo
 > sumar $n$ pesos. La versión que se pide aquí (encontrar el **más barato**) es NP-difícil.
 
-Por eso la actividad incluye un tercer algoritmo: una **heurística voraz** que resuelve el agente
+Por eso el backend incluye un tercer algoritmo: una **heurística voraz** que resuelve el agente
 viajero en tiempo polinómico a cambio de no garantizar el óptimo.
 
 ## 2. Qué regresa cada endpoint

@@ -12,7 +12,7 @@
 
 import { enviar } from './api'
 
-// Grafo de la Actividad 12, copiado de GRAFO_EJEMPLO en src/busqueda/esquemas.py.
+// Grafo de la Actividad 12, copiado de GRAFO_EJEMPLO en backend/src/busqueda/esquemas.py.
 // Es dirigido (A -> B no implica B -> A) y va de A hasta J.
 // Formato lista de adyacencia: nodo -> [[vecino, peso], ...]
 export const GRAFO_A12 = {
