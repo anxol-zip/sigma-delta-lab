@@ -1,4 +1,4 @@
-# Evaluacion 2 - Lenguajes de Computacion
+# Sigma&Delta Lab - backend (FastAPI)
 # Angel Rugerio Jimenez  #201720
 #
 # Punto de entrada del servicio. Aqui no hay logica: solo se crea la app de FastAPI
@@ -9,7 +9,7 @@
 #   - busqueda     (Actividad 12): POST /search/greedy, POST /search/star
 #   - pnp          (Actividad 13): POST /grafos/sintetico, /grafos/dijkstra, /grafos/tsp, /grafos/tsp-voraz
 #
-# Se levanta con  uv run fastapi dev  o con  uv run main.py
+# Se levanta desde backend/ con  uv run fastapi dev  o con  uv run main.py
 
 from fastapi import FastAPI
 
@@ -20,13 +20,13 @@ from lenguajes.rutas import router as rutas_lenguajes
 from pnp.rutas import router as rutas_pnp
 
 app = FastAPI(
-    title="Evaluacion 2 - Lenguajes de Computacion",
-    description="Servicio web que reune los endpoints del periodo: operaciones sobre cadenas y "
+    title="Sigma&Delta Lab API",
+    description="Backend de Sigma&Delta Lab, plataforma para experimentar con los temas de Lenguajes de Computacion: operaciones sobre cadenas y "
                 "lenguajes, evaluacion de cadenas sobre automatas finitos (AFD y AFN), analisis "
                 "de complejidad de un programa en Python (Big-O y Big-Omega), busqueda de rutas "
                 "con Greedy y A*, y Dijkstra y el agente viajero (exacto y voraz) sobre grafos "
                 "ponderados.",
-    version="5.0.0",
+    version="1.0.0",
 )
 
 app.include_router(rutas_lenguajes)
@@ -39,8 +39,8 @@ app.include_router(rutas_pnp)
 @app.get("/", summary="Informacion del servicio")
 def read_root():
     return {
-        "actividad": "Evaluacion 2 - Lenguajes de Computacion",
-        "autor": "Angel Rugerio Jimenez - 201720",
+        "proyecto": "Sigma&Delta Lab API",
+        "repositorio": "https://github.com/anxol-zip/sigma-delta-lab",
         "endpoints": {
             "GET /cadenas/concatenar/{x}/{y}": "Concatenacion de cadenas xy (Actividades 3 y 4)",
             "GET /cadenas/unir/{x}/{y}": "Union de cadenas {x, y} (Actividad 3)",

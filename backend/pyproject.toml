@@ -1,0 +1,28 @@
+[project]
+name = "sigma-delta-lab-backend"
+version = "1.0.0"
+description = "Backend de Sigma&Delta Lab: API de FastAPI para cadenas y lenguajes, automatas finitos, complejidad de programas, busqueda informada y algoritmos P y NP sobre grafos"
+readme = "README.md"
+authors = [
+    { name = "Angel Rugerio Jimenez" },
+    { name = "Axel Garcia Arellano" },
+    { name = "Diego Navarro Sanchez" },
+    { name = "Yohualli Ollin Luna Reyes" },
+]
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.115",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"
+
+# cinco modulos dentro de src/, uno por tema del curso (cadenas y lenguajes comparten modulo)
+[tool.uv.build-backend]
+module-name = ["lenguajes", "automatas", "complejidad", "busqueda", "pnp"]
+
+[tool.fastapi]
+entrypoint = "main:app"
+
