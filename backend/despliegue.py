@@ -6,7 +6,7 @@
 # navegador bloquea las llamadas a un dominio distinto si el servidor no las permite.
 # En local no se usa: ahi Vite reenvia /api al backend y todo es el mismo origen.
 #
-# Se levanta con  uv run uvicorn despliegue:app --host 0.0.0.0 --port $PORT
+# Se levanta desde backend/ con  uv run uvicorn despliegue:app --host 0.0.0.0 --port $PORT
 # ORIGENES_PERMITIDOS = dominios separados por coma (solo el esquema y el host, sin ruta).
 
 import os

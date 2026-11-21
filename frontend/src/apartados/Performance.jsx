@@ -32,7 +32,7 @@ const SERIE = { greedy: 1, star: 2, dijkstra: 3, tsp: 4, 'tsp-voraz': 5 }
 const nombreCorto = (f) => porId(f.id)?.nombre ?? f.algoritmo
 
 function Comparativa() {
-  const [tamanos, setTamanos] = useState([5, 10, 15])          // los mismos de ALGORITMOS.md
+  const [tamanos, setTamanos] = useState([5, 10, 15])          // los mismos de backend/ALGORITMOS.md
   const [densidad, setDensidad] = useState(1)                  // 1 = grafo completo
   const [semilla, setSemilla] = useState(2026)                 // misma semilla = mismos grafos
   const [logaritmica, setLogaritmica] = useState(true)

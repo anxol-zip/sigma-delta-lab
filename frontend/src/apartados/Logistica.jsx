@@ -46,7 +46,7 @@ export default function Logistica() {
   const [fuente, setFuente] = useState('a12')                  // 'a12' o 'sintetico'
   const [grafo, setGrafo] = useState(GRAFO_A12)
   const [infoGrafo, setInfoGrafo] = useState('Grafo dirigido de la Actividad 12 · 10 nodos · 17 aristas')
-  // parametros de POST /grafos/sintetico (modelo SolicitudSintetico de src/pnp/esquemas.py).
+  // parametros de POST /grafos/sintetico (modelo SolicitudSintetico de backend/src/pnp/esquemas.py).
   // Densidad baja = pocas aristas, asi las rutas pasan por varios nodos y se ven mejor.
   const [param, setParam] = useState({ nodos: 10, densidad: 0.2, peso_min: 1, peso_max: 50, semilla: 2026 })
 
