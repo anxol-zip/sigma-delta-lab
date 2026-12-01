@@ -6,7 +6,7 @@
 # en la logica: lo unico nuevo es que los endpoints cuelgan de un APIRouter en lugar de
 # la app, para que main.py los pueda juntar con los de las Actividades 11 y 12.
 
-from typing import Dict, List, Union
+from typing import Dict, List, Optional, Union
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -35,7 +35,7 @@ class AFD(BaseModel):
                         "q1": {"a": "q1", "b": "q2"},
                         "q2": {"a": "q2", "b": "q2"}}]
     )
-    cadenas: List[str] = Field(default_factory=list, examples=[["ab", "ba"]])
+    cadenas: List[str] = Field(default_factory=list, max_length=100, examples=[["ab", "ba"]])
 
 
 class AFN(BaseModel):
@@ -52,7 +52,67 @@ class AFN(BaseModel):
                         "q1": {"b": ["q2"]},
                         "q2": {}}]
     )
-    cadenas: List[str] = Field(default_factory=list, examples=[["aab", "ba"]])
+    cadenas: List[str] = Field(default_factory=list, max_length=100, examples=[["aab", "ba"]])
+
+
+# ---------------------------------------------------------------------------
+# Modelos de salida
+# ---------------------------------------------------------------------------
+
+class NotacionTransicion(BaseModel):
+    pasos: List[str] = Field(..., description="Cada transicion aplicada, en orden")
+    recorrido: Optional[str] = Field(None, description="AFD: q0 --a--> q1 --b--> ...")
+    camino_de_aceptacion: Optional[str] = Field(None, description="AFN: un recorrido concreto que acepta (si existe)")
+
+
+class EvaluacionAFD(BaseModel):
+    cadena: str
+    aceptada: bool
+    estado_final_alcanzado: Optional[str] = Field(None, description="null si el AFD se detuvo antes de terminar")
+    notacion_transicion: NotacionTransicion
+    motivo: str
+
+
+class EvaluacionAFN(BaseModel):
+    cadena: str
+    aceptada: bool
+    configuracion_final: List[str]
+    estados_finales_alcanzados: List[str]
+    notacion_transicion: NotacionTransicion
+    motivo: str
+
+
+class Resumen(BaseModel):
+    cadenas_evaluadas: int
+    aceptadas: List[str]
+    rechazadas: List[str]
+
+
+class ResultadoAFD(BaseModel):
+    tipo: str
+    definicion_formal: str
+    estados_totales: List[str]
+    numero_de_estados: int
+    alfabeto: List[str]
+    estado_inicial: str
+    estados_finales: List[str]
+    tabla_transicion: Dict[str, Dict[str, str]]
+    resultados: List[EvaluacionAFD]
+    resumen: Resumen
+
+
+class ResultadoAFN(BaseModel):
+    tipo: str
+    definicion_formal: str
+    estados_totales: List[str]
+    numero_de_estados: int
+    alfabeto: List[str]
+    estado_inicial: str
+    estados_finales: List[str]
+    tiene_transiciones_epsilon: bool
+    tabla_transicion: Dict[str, Dict[str, Union[str, List[str]]]]
+    resultados: List[EvaluacionAFN]
+    resumen: Resumen
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +219,7 @@ def evaluar_cadena_afd(automata: AFD, cadena: str) -> dict:
     }
 
 
-@router.post("/afd/evaluar", summary="Evalua cadenas sobre un AFD")
+@router.post("/afd/evaluar", response_model=ResultadoAFD, summary="Evalua cadenas sobre un AFD")
 def evaluar_afd(automata: AFD):
     estados, alfabeto = describir(automata.tabla_transicion)
     validar(estados, automata.estado_inicial, automata.estados_finales)
@@ -288,7 +348,7 @@ def evaluar_cadena_afn(automata: AFN, cadena: str) -> dict:
     }
 
 
-@router.post("/afn/evaluar", summary="Evalua cadenas sobre un AFN (admite transiciones ε)")
+@router.post("/afn/evaluar", response_model=ResultadoAFN, summary="Evalua cadenas sobre un AFN (admite transiciones ε)")
 def evaluar_afn(automata: AFN):
     estados, alfabeto = describir(automata.tabla_transicion)
     validar(estados, automata.estado_inicial, automata.estados_finales)

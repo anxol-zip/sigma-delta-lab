@@ -11,7 +11,7 @@ from typing import Dict, List, Union
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from automatas import AFD, evaluar_cadena_afd
+from automatas import AFD, EvaluacionAFD, evaluar_cadena_afd
 from expresiones.conversion import ErrorRegex, convertir
 
 router = APIRouter(prefix="/regex", tags=["Expresiones regulares: Regex -> AFN-ε -> AFD"])
@@ -41,7 +41,7 @@ class ResultadoRegex(BaseModel):
     pasos_subconjuntos: List[str]
     estados_afn: int
     estados_afd: int
-    resultados: List[dict] = Field(..., description="Cada cadena evaluada en el AFD, con su traza")
+    resultados: List[EvaluacionAFD] = Field(..., description="Cada cadena evaluada en el AFD, con su traza")
     tiempo_ms: float
 
 
