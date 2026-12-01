@@ -241,7 +241,7 @@ function Quicksort() {
 export default function DinamicaAzar() {
   return (
     <div className="apartado">
-      <Introduccion contenido={azar} terminos={[]} />
+      <Introduccion contenido={azar} terminos={['recursion', 'programacion-dinamica', 'tabulacion', 'aleatorizado', 'monte-carlo', 'las-vegas', 'primo', 'pivote']} />
       <Varillas />
       <Benchmark />
       <div className="rejilla">

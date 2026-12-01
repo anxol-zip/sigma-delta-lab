@@ -136,7 +136,7 @@ export default function Logistica() {
 
   return (
     <div className="apartado">
-      <Introduccion contenido={logistica} terminos={['grafo', 'nodo', 'arista', 'peso', 'heuristica']} />
+      <Introduccion contenido={logistica} terminos={['grafo', 'nodo', 'arista', 'peso', 'heuristica', 'busqueda-ciega', 'bfs', 'dfs']} />
       {/* dos columnas: controles (paneles 1 y 2) a la izquierda, resultado a la derecha */}
       <div className="rejilla rejilla-logistica">
         <div className="columna">

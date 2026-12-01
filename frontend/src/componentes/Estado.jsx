@@ -8,7 +8,7 @@ export default function Estado({ cargando, error }) {
   return (
     <div aria-live="polite">
       {/* {condicion && <elemento>} = dibuja el elemento solo si la condicion es verdadera */}
-      {cargando && <p className="estado cargando">Procesando…</p>}
+      {cargando && <p className="estado cargando"><span className="spinner" aria-hidden="true" />Procesando…</p>}
       {error && (
         <p className="estado error" role="alert">
           <strong>✗ {interfaz.error}</strong><br />{ /fetch|network|conexi/i.test(String(error)) ? interfaz.red : error }

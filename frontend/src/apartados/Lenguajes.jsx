@@ -516,7 +516,7 @@ function ExpresionRegular() {
 export default function ApartadoLenguajes() {
   return (
     <div className="apartado">
-      <Introduccion contenido={lenguajes} terminos={['cadena', 'alfabeto', 'vacia', 'lenguaje', 'concatenar', 'kleene', 'estado', 'inicial', 'final', 'transicion', 'afd', 'afnd', 'epsilon']} />
+      <Introduccion contenido={lenguajes} terminos={['cadena', 'alfabeto', 'vacia', 'lenguaje', 'concatenar', 'kleene', 'estado', 'inicial', 'final', 'transicion', 'afd', 'afnd', 'epsilon', 'cerradura-epsilon', 'regex', 'thompson', 'subconjuntos']} />
       <div className="rejilla">
         <Cadenas />
         <OperacionesLenguaje />

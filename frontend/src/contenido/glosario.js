@@ -64,6 +64,26 @@ export const glosario = {
     "definicion": "Un cambio de estado sin consumir una letra.",
     "ejemplo": "Ejemplo: avanzar a otra etapa sin pedir un carácter más."
   },
+  "cerradura-epsilon": {
+    "nombre": "Cerradura-ε",
+    "definicion": "Todos los estados a los que se llega desde uno sin leer ninguna letra, solo con transiciones ε.",
+    "ejemplo": "Ejemplo: si q0 tiene ε hacia q1 y q1 hacia q2, la cerradura-ε de q0 es {q0, q1, q2}."
+  },
+  "regex": {
+    "nombre": "Expresión regular",
+    "definicion": "Una fórmula corta que describe un patrón de palabras con | (o), * (cero o más veces), + (una o más) y ? (opcional).",
+    "ejemplo": "Ejemplo: (a|b)*abb son todas las mezclas de a y b que terminan en abb."
+  },
+  "thompson": {
+    "nombre": "Método de Thompson",
+    "definicion": "Receta para convertir una expresión regular en un AFND con transiciones ε, armándolo pieza por pieza: cada letra y cada operador es un pedacito que se pega a los demás.",
+    "ejemplo": "Ejemplo: a|b se arma con un estado que se abre en dos caminos, uno que lee a y otro que lee b."
+  },
+  "subconjuntos": {
+    "nombre": "Construcción de subconjuntos",
+    "definicion": "Convierte un AFND en un AFD: cada estado nuevo representa el grupo de estados en los que podría estar el AFND al mismo tiempo.",
+    "ejemplo": "Ejemplo: el estado D1 del AFD equivale a estar en {q1, q2, q6} del AFND."
+  },
   "grafo": {
     "nombre": "Grafo",
     "definicion": "Un conjunto de puntos unidos por conexiones.",
@@ -89,6 +109,21 @@ export const glosario = {
     "definicion": "Una estimación que orienta la búsqueda sin asegurar siempre la mejor respuesta.",
     "ejemplo": "Ejemplo: elegir la tienda que parece más cerca."
   },
+  "busqueda-ciega": {
+    "nombre": "Búsqueda ciega",
+    "definicion": "Una búsqueda que no tiene ninguna pista de dónde está la meta: solo sigue las conexiones.",
+    "ejemplo": "Ejemplo: recorrer las calles de una colonia una por una sin mapa."
+  },
+  "bfs": {
+    "nombre": "BFS (búsqueda en anchura)",
+    "definicion": "Revisa primero todos los vecinos del inicio, luego los vecinos de esos vecinos, y así por niveles.",
+    "ejemplo": "Ejemplo: encuentra la ruta con menos tramos, aunque no sea la más barata."
+  },
+  "dfs": {
+    "nombre": "DFS (búsqueda en profundidad)",
+    "definicion": "Sigue un camino hasta el final antes de regresar a probar otro.",
+    "ejemplo": "Ejemplo: recorrer un laberinto siempre pegado a la misma pared."
+  },
   "p": {
     "nombre": "P",
     "definicion": "Problemas que se pueden resolver con un tiempo que crece como una potencia fija del tamaño de la entrada.",
@@ -113,5 +148,45 @@ export const glosario = {
     "nombre": "Big-Ω",
     "definicion": "Una cota inferior de cómo crece el trabajo al aumentar los datos.",
     "ejemplo": "Ejemplo: leer al menos un elemento antes de encontrar algo en una lista."
+  },
+  "recursion": {
+    "nombre": "Recursión",
+    "definicion": "Una función que se resuelve llamándose a sí misma con un problema más pequeño.",
+    "ejemplo": "Ejemplo: para cortar una varilla de 10, probar un corte y resolver de nuevo la varilla que sobra."
+  },
+  "programacion-dinamica": {
+    "nombre": "Programación dinámica",
+    "definicion": "Resolver un problema grande guardando las respuestas de los problemas pequeños para no calcularlas otra vez.",
+    "ejemplo": "Ejemplo: anotar el mejor precio de cada largo de varilla y reutilizarlo."
+  },
+  "tabulacion": {
+    "nombre": "Tabulación",
+    "definicion": "Programación dinámica que llena una tabla de lo más pequeño a lo más grande.",
+    "ejemplo": "Ejemplo: calcular r[1], luego r[2], y así hasta r[n]."
+  },
+  "aleatorizado": {
+    "nombre": "Algoritmo aleatorizado",
+    "definicion": "Un algoritmo que usa números al azar para tomar algunas decisiones.",
+    "ejemplo": "Ejemplo: elegir al azar con qué elemento partir una lista."
+  },
+  "monte-carlo": {
+    "nombre": "Monte Carlo",
+    "definicion": "Algoritmo aleatorizado que siempre tarda lo mismo, pero puede equivocarse con una probabilidad pequeña que se reduce al repetirlo.",
+    "ejemplo": "Ejemplo: Miller-Rabin; con 10 rondas casi nunca dice «primo» a un compuesto."
+  },
+  "las-vegas": {
+    "nombre": "Las Vegas",
+    "definicion": "Algoritmo aleatorizado que nunca se equivoca; lo que cambia de una vez a otra es cuánto tarda.",
+    "ejemplo": "Ejemplo: Quicksort aleatorizado siempre ordena bien, a veces un poco más rápido."
+  },
+  "primo": {
+    "nombre": "Número primo",
+    "definicion": "Un número mayor que 1 que solo se puede dividir exactamente entre 1 y entre sí mismo.",
+    "ejemplo": "Ejemplo: 97 es primo; 1891 no, porque 1891 = 31 × 61."
+  },
+  "pivote": {
+    "nombre": "Pivote",
+    "definicion": "El elemento que Quicksort usa para partir una lista: los menores van a un lado y los mayores al otro.",
+    "ejemplo": "Ejemplo: en [5, 2, 8] con pivote 5 quedan [2] y [8]."
   }
 }

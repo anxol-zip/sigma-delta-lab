@@ -14,6 +14,7 @@ export const bienvenida = {
     { id: 'lenguajes', clase: 'automatas', texto: 'Arma palabras y pon a prueba máquinas que deciden si una palabra cumple una regla.', prueba: '¿201720 es una matrícula válida?' },
     { id: 'logistica', clase: 'rutas', texto: 'Busca el camino más barato entre lugares de Puebla y compara siete formas de encontrarlo.', prueba: 'De la Ibero a la Catedral' },
     { id: 'performance', clase: 'bigo', texto: 'Mide cuánto se tarda cada algoritmo cuando el problema crece y descubre por qué algunos explotan.', prueba: '5 lugares contra 15' },
+    { id: 'dinamica', clase: 'dinamica', texto: 'Corta una varilla para ganar lo más posible y compara dos algoritmos que usan el azar: uno puede fallar y el otro puede tardar.', prueba: 'Una varilla de 15 pulgadas' },
   ],
   abrir: 'Entrar',
   nombreTitulo: '¿Por qué Sigma&Delta?',

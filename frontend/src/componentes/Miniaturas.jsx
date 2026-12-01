@@ -65,7 +65,35 @@ function BigO() {
   )
 }
 
-const DIBUJOS = { lenguajes: Automata, logistica: Rutas, performance: BigO }
+function Varilla() {
+  // la varilla de 15 cortada en 2 + 3 + 10 (la respuesta de la tabulación) y, abajo,
+  // tres dados: el azar de Monte Carlo y Las Vegas
+  const tramos = [2, 3, 10]
+  let x = 30
+  return (
+    <svg viewBox="0 0 320 150">
+      {tramos.map((largo) => {
+        const ancho = largo * 17.5
+        const g = (
+          <g key={largo}>
+            <rect className="m-barra" x={x} y="34" width={ancho - 6} height="34" rx="6" />
+            <text className="m-texto oscuro" x={x + (ancho - 6) / 2} y="51">{largo}</text>
+          </g>
+        )
+        x += ancho
+        return g
+      })}
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect className="m-nodo" x={96 + i * 48} y="92" width="34" height="34" rx="7" />
+          {[...Array(i + 1)].map((_, j) => <circle key={j} cx={104 + i * 48 + j * 9} cy={101 + j * 8} r="3" fill="var(--acento-acceso)" />)}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+const DIBUJOS = { lenguajes: Automata, logistica: Rutas, performance: BigO, dinamica: Varilla }
 
 export default function Miniatura({ id }) {
   const Dibujo = DIBUJOS[id]

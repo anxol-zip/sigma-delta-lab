@@ -133,7 +133,7 @@ function Comparativa() {
       {/* aqui el progreso sustituye al "Procesando…" generico, por eso cargando={false} */}
       {progreso && (
         <div className="estado cargando" aria-live="polite">
-          <p>{progreso.texto}…</p>
+          <p><span className="spinner" aria-hidden="true" />{progreso.texto}…</p>
           <progress max={progreso.total} value={progreso.hecho} aria-label="Avance de la comparativa" />
         </div>
       )}
