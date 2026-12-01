@@ -8,7 +8,7 @@
 import math
 from typing import Dict, List, Optional, Tuple
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 # Porcentaje de nodos que se pueden visitar si no se manda limite_nodos
 PORCENTAJE_LIMITE = 0.8
@@ -51,6 +51,9 @@ class SolicitudBusqueda(BaseModel):
                     "para que h sea admisible. Con false se usa la distancia cruda.",
     )
 
+    # True si limite_nodos vino en la solicitud (BFS y DFS solo lo respetan en ese caso)
+    _limite_explicito: bool = PrivateAttr(False)
+
     @model_validator(mode="after")
     def validar_grafo(self):
         if not self.grafo:
@@ -70,6 +73,7 @@ class SolicitudBusqueda(BaseModel):
                 raise ValueError(f"El {campo} '{nodo}' no es un nodo del grafo.")
 
         total = len(self.grafo)
+        self._limite_explicito = self.limite_nodos is not None
         if self.limite_nodos is None:
             self.limite_nodos = max(1, math.ceil(PORCENTAJE_LIMITE * total))
         elif self.limite_nodos > total:
@@ -97,6 +101,7 @@ class ComplejidadTiempo(BaseModel):
 class ComplejidadEspacio(BaseModel):
     cota: str = Field(..., description="Complejidad espacial asintotica del algoritmo")
     max_nodos_en_memoria: int = Field(..., description="Maximo de entradas guardadas a la vez en las listas abierta y cerrada")
+    memoria_kb: Optional[float] = Field(None, description="Pico de memoria medido con tracemalloc, en KB")
 
 
 class ResultadoBusqueda(BaseModel):

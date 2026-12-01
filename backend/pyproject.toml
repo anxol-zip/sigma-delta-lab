@@ -19,9 +19,9 @@ dependencies = [
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
 
-# cinco modulos dentro de src/, uno por tema del curso (cadenas y lenguajes comparten modulo)
+# ocho modulos dentro de src/, uno por tema del curso (cadenas y lenguajes comparten modulo)
 [tool.uv.build-backend]
-module-name = ["lenguajes", "automatas", "complejidad", "busqueda", "pnp"]
+module-name = ["lenguajes", "automatas", "complejidad", "busqueda", "pnp", "expresiones", "dinamica", "probabilistas"]
 
 [tool.fastapi]
 entrypoint = "main:app"
