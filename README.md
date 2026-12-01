@@ -1,7 +1,7 @@
 # Sigma&Delta Lab
 
 Plataforma web para que estudiantes de prepa o de nuevo ingreso **experimenten** con lenguajes formales,
-autómatas, búsqueda de rutas y complejidad algorítmica: cambias una entrada y ves de inmediato qué hizo
+autómatas, búsqueda de rutas, complejidad algorítmica, programación dinámica y algoritmos probabilistas: cambias una entrada y ves de inmediato qué hizo
 el algoritmo y por qué.
 
 **[Pruébalo en línea →](https://anxol-zip.github.io/sigma-delta-lab/)**
@@ -14,9 +14,10 @@ gratuito que se duerme sin uso.</sub>
 
 | Módulo | |
 |---|---|
-| **Autómatas** | Operar cadenas y lenguajes ($L \cup M$, $LM$, Kleene…) y evaluar palabras en AFD, AFND y AFND-ε, siguiendo el recorrido paso a paso. |
-| **Path Finder** | Buscar rutas en un mapa de Puebla o en un grafo propio con Greedy, A\*, Dijkstra y el agente viajero, y compararlos sobre el mismo grafo. |
+| **Autómatas** | Operar cadenas y lenguajes ($L \cup M$, $LM$, Kleene…), evaluar palabras en AFD, AFND y AFND-ε siguiendo el recorrido paso a paso, y convertir una expresión regular en AFN-ε (Thompson) y luego en AFD (construcción de subconjuntos). |
+| **Path Finder** | Buscar rutas en un mapa de Puebla o en un grafo propio con Greedy, A\*, BFS, DFS, Dijkstra y el agente viajero, y compararlos sobre el mismo grafo (costo, nodos, tiempo en ms y memoria en KB). |
 | **Big-O** | Medir cómo crece el trabajo de cada algoritmo con el tamaño del grafo (P frente a NP) y anotar la complejidad de un programa en Python. |
+| **Dinámica y azar** | Corte de varillas: tabulación $O(n^2)$ con reconstrucción de los cortes frente a la recursión $O(2^n)$. Benchmark en vivo de Miller-Rabin (Monte Carlo, $k$ rondas) contra Quicksort aleatorizado (Las Vegas), con gráficas de tiempo contra $N$ y de error contra $k$. |
 
 Cada resultado viene con una explicación en lenguaje claro, un glosario y un modo técnico que muestra el
 endpoint y la respuesta JSON.
@@ -25,7 +26,7 @@ endpoint y la respuesta JSON.
 
 | Parte | Tecnología | Detalles |
 |---|---|---|
-| [`backend/`](backend/) | Python 3.14, FastAPI, uv | Todo el cálculo: 20 endpoints en 5 módulos. [README del backend](backend/README.md) · [algoritmos de grafos](backend/ALGORITMOS.md) |
+| [`backend/`](backend/) | Python 3.14, FastAPI, uv | Todo el cálculo: 28 endpoints en 8 módulos. [README del backend](backend/README.md) · [algoritmos de grafos](backend/ALGORITMOS.md) |
 | [`frontend/`](frontend/) | React 19, Vite | La interfaz; solo dibuja y explica lo que responde la API. [README del frontend](frontend/README.md) |
 | Publicación | GitHub Pages + Render | El frontend en Pages con GitHub Actions y el backend en Render. [DEPLOY.md](DEPLOY.md) |
 
