@@ -149,6 +149,11 @@ export const glosario = {
     "definicion": "Una cota inferior de cómo crece el trabajo al aumentar los datos.",
     "ejemplo": "Ejemplo: leer al menos un elemento antes de encontrar algo en una lista."
   },
+  "ast": {
+    "nombre": "Árbol de sintaxis (ast)",
+    "definicion": "La forma en que Python representa un programa: un árbol cuyas ramas son las funciones, los ciclos y las condiciones.",
+    "ejemplo": "Ejemplo: un for escrito dentro de otro for es una rama hija de ese for."
+  },
   "recursion": {
     "nombre": "Recursión",
     "definicion": "Una función que se resuelve llamándose a sí misma con un problema más pequeño.",

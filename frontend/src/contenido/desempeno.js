@@ -9,6 +9,10 @@ export const desempeno = {
   espera: 'Con 15 lugares, esto puede tardar unos segundos. Espera a que termine antes de empezar otra comparación.',
   complejidad: 'En una búsqueda, el mejor caso ocurre si encuentras lo que buscas al principio; el peor, si debes revisar todo. Big-O expresa una cota superior y Big-Ω una cota inferior. Aquí el analizador aplica esas cotas al peor o mejor caso del código. Es una estimación estática: no ejecuta el programa.',
   sinResultado: 'Elige peor o mejor caso para ver la complejidad de cada línea.',
+  auditoria: 'La auditoría convierte el programa en un árbol de sintaxis (módulo ast de Python) y recorre sus ciclos: sabe exactamente qué ciclo está dentro de cuál. Cada ciclo aporta O(n), O(log n) si divide su variable, u O(1) si su rango es constante; los anidados se multiplican.',
+  explicarAuditoria: (r) => r.bucles.length
+    ? `Se encontraron ${r.bucles.length} ciclos y el anidamiento más profundo tiene ${r.profundidad_maxima} nivel(es), así que el programa completo es ${r.complejidad_estimada} en el peor caso estimado.`
+    : 'El programa no tiene ciclos: su trabajo no crece con la entrada (O(1)), salvo que use recursión.',
   queEsPNP: '¿Qué son P, NP y NP-difícil?',
   queEsEscala: '¿Qué es la escala logarítmica?',
   alcance: 'Los cinco métodos de camino y los dos viajeros resuelven tareas distintas. Las mediciones muestran esta ejecución; no prueban por sí solas una clase de complejidad.',

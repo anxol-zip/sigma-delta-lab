@@ -5,7 +5,7 @@
 # y se le conectan los endpoints de cada modulo de src/:
 #   - lenguajes    (Actividades 3 y 4): GET /cadenas/..., POST /lenguajes/...
 #   - automatas    (Actividad 6):  POST /afd/evaluar, POST /afn/evaluar
-#   - complejidad  (Actividad 11): POST /complejidad/peor-caso, POST /complejidad/mejor-caso
+#   - complejidad  (Actividad 11): POST /complejidad/peor-caso, /complejidad/mejor-caso, /complejidad/auditoria (ast)
 #   - busqueda     (Actividad 12): POST /search/greedy, /search/star, /search/bfs, /search/dfs
 #   - pnp          (Actividad 13): POST /grafos/sintetico, /grafos/dijkstra, /grafos/tsp, /grafos/tsp-voraz
 #   - expresiones:                  POST /regex/convertir (Regex -> AFN-ε -> AFD)
@@ -66,6 +66,7 @@ def read_root():
             "POST /afn/evaluar": "Evalua cadenas sobre un AFN, con o sin transiciones ε (Actividad 6)",
             "POST /complejidad/peor-caso": "Anota un programa .py con su complejidad Big-O (Actividad 11)",
             "POST /complejidad/mejor-caso": "Anota un programa .py con su complejidad Big-Omega (Actividad 11)",
+            "POST /complejidad/auditoria": "Auditoria estatica de bucles anidados con el modulo ast",
             "POST /search/greedy": "Busqueda voraz: expande el nodo con menor h(n) (Actividad 12)",
             "POST /search/star": "Busqueda A*: expande el nodo con menor f(n) = g(n) + h(n) (Actividad 12)",
             "POST /search/bfs": "Busqueda en anchura (BFS): ruta con menos aristas",

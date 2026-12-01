@@ -16,6 +16,7 @@ import { enviar, subirArchivo } from '../api'
 import Barras from '../componentes/Barras'
 import Estado from '../componentes/Estado'
 import Panel from '../componentes/Panel'
+import Respuesta from '../componentes/Respuesta'
 import { numero } from '../formato'
 import { useLlamada } from '../useLlamada'
 import Introduccion from '../componentes/Introduccion'
@@ -239,6 +240,11 @@ function Complejidad() {
     llamada.ejecutar(() => subirArchivo(`/complejidad/${caso}`, archivo))
   }
 
+  // Auditoria con el modulo ast: el mismo codigo, pero como JSON y con respuesta JSON
+  const auditoria = useLlamada()
+  const auditar = () => auditoria.ejecutar(() => enviar('/complejidad/auditoria', { codigo }))
+  const reporte = auditoria.datos
+
   // resultado = { nombre: 'programa_big_o.py', texto: '...programa anotado...' }
   const resultado = llamada.datos
   // URL temporal del navegador que apunta al texto anotado: la usa el boton "Descargar"
@@ -246,9 +252,9 @@ function Complejidad() {
 
   return (
     <Panel titulo="Complejidad de un programa en Python" actividad="Actividad 11"
-      endpoints={['POST /complejidad/peor-caso', 'POST /complejidad/mejor-caso']}>
+      endpoints={['POST /complejidad/peor-caso', 'POST /complejidad/mejor-caso', 'POST /complejidad/auditoria']}>
       <p className="ayuda">{desempeno.complejidad}</p>
-      <div className="terminos"><Termino id="big-o" /><Termino id="big-omega" /></div>
+      <div className="terminos"><Termino id="big-o" /><Termino id="big-omega" /><Termino id="ast" /></div>
       <div className="botones"><button type="button" onClick={() => { setCodigo(PROGRAMA_EJEMPLO); setNombre('programa.py') }}>Cargar ejemplo</button><a className="boton" href={`data:text/x-python;charset=utf-8,${encodeURIComponent(PROGRAMA_EJEMPLO)}`} download="ejemplo.py">Descargar ejemplo .py</a></div>
       <div className="campos">
         <label>Subir un archivo .py<input type="file" accept=".py,text/x-python" onChange={cargarArchivo} /></label>
@@ -272,11 +278,46 @@ function Complejidad() {
         <button type="button" className="primario" onClick={() => analizar('mejor-caso')} disabled={!codigo.trim()}>
           Mejor caso — Big-Ω
         </button>
+        <button type="button" onClick={auditar} disabled={!codigo.trim() || auditoria.cargando}>
+          Auditar bucles (árbol de sintaxis)
+        </button>
         {/* el atributo download hace que el enlace descargue el archivo en vez de abrirlo */}
         {enlace && <a className="boton" href={enlace} download={resultado.nombre}>Descargar {resultado.nombre}</a>}
       </div>
       {/* p. ej. "El archivo no es un programa de Python valido (linea 3): ..." */}
-      <Estado cargando={llamada.cargando} error={llamada.error} />
+      <Estado cargando={llamada.cargando || auditoria.cargando} error={llamada.error || auditoria.error} />
+      {reporte && (
+        <div className="columna">
+          <p className="ayuda">{desempeno.auditoria}</p>
+          <dl className="metricas">
+            <div><dt>Complejidad estimada</dt><dd className="mono">{reporte.complejidad_estimada} · {reporte.profundidad_maxima} nivel(es) de anidamiento</dd></div>
+            <div><dt>Nodos del árbol (ast)</dt><dd>{reporte.nodos_ast}</dd></div>
+            <div><dt>Ciclos encontrados</dt><dd>{reporte.bucles.length}</dd></div>
+            <div><dt>Tiempo del análisis</dt><dd>{numero(reporte.tiempo_ms, 3)} ms</dd></div>
+            <div><dt>Memoria</dt><dd>{reporte.memoria_kb} KB</dd></div>
+          </dl>
+          <Explicacion><p>{desempeno.explicarAuditoria(reporte)}</p></Explicacion>
+          <div className="tabla-scroll"><table className="tabla">
+            <caption>Ciclos del programa (los puntos marcan el anidamiento)</caption>
+            <thead><tr><th scope="col">Línea</th><th scope="col">Ciclo</th><th scope="col">Función</th><th scope="col">Nivel</th><th scope="col">Aporta</th><th scope="col">Acumulada</th><th scope="col">Por qué</th></tr></thead>
+            <tbody>{reporte.bucles.map((b, i) => (
+              <tr key={i}>
+                <td>{b.linea}</td>
+                <td className="mono">{'· '.repeat(b.profundidad - 1)}{b.encabezado}</td>
+                <td className="mono">{b.funcion ?? '—'}</td>
+                <td>{b.profundidad}</td>
+                <td className="mono">{b.factor}</td>
+                <td className="mono">{b.acumulada}</td>
+                <td>{b.razon}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+          {reporte.funciones.length > 0 && <ul>{reporte.funciones.map((f) => (
+            <li key={f.nombre}><span className="mono">{f.nombre}()</span> (línea {f.linea}): <span className="mono">{f.complejidad}</span></li>
+          ))}</ul>}
+          <Respuesta datos={reporte} />
+        </div>
+      )}
     </Panel>
   )
 }
@@ -285,7 +326,7 @@ function Complejidad() {
 export default function Performance() {
   return (
     <div className="apartado">
-      <Introduccion contenido={desempeno} terminos={['p', 'np', 'np-dificil', 'heuristica', 'big-o', 'big-omega']} />
+      <Introduccion contenido={desempeno} terminos={['p', 'np', 'np-dificil', 'heuristica', 'big-o', 'big-omega', 'ast']} />
       <Comparativa />
       <Complejidad />
     </div>
