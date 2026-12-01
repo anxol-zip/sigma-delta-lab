@@ -12,7 +12,7 @@ export const bienvenida = {
   // una tarjeta por módulo; "prueba" es lo primero que conviene intentar dentro
   modulos: [
     { id: 'lenguajes', clase: 'automatas', texto: 'Arma palabras y pon a prueba máquinas que deciden si una palabra cumple una regla.', prueba: '¿201720 es una matrícula válida?' },
-    { id: 'logistica', clase: 'rutas', texto: 'Busca el camino más barato entre lugares de Puebla y compara cinco formas de encontrarlo.', prueba: 'De la Ibero a la Catedral' },
+    { id: 'logistica', clase: 'rutas', texto: 'Busca el camino más barato entre lugares de Puebla y compara siete formas de encontrarlo.', prueba: 'De la Ibero a la Catedral' },
     { id: 'performance', clase: 'bigo', texto: 'Mide cuánto se tarda cada algoritmo cuando el problema crece y descubre por qué algunos explotan.', prueba: '5 lugares contra 15' },
   ],
   abrir: 'Entrar',

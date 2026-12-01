@@ -1,6 +1,6 @@
 // Reto Integrador - Lenguajes de Computacion · Checkpoint 2
 //
-// Los cinco algoritmos sobre grafos del backend y como llamarlos. Lo usan los
+// Los siete algoritmos sobre grafos del backend y como llamarlos. Lo usan los
 // apartados 2 (Logistica) y 3 (Performance).
 //
 // Problema que resuelve: los algoritmos vienen de dos actividades distintas y sus
@@ -28,6 +28,8 @@ export const GRAFO_A12 = {
 export const ALGORITMOS = [
   { id: 'greedy', nombre: 'Greedy Best-First', actividad: 'A12', ruta: '/search/greedy', destino: true, busqueda: true },
   { id: 'star', nombre: 'A*', actividad: 'A12', ruta: '/search/star', destino: true, busqueda: true },
+  { id: 'bfs', nombre: 'BFS (anchura)', actividad: 'PI', ruta: '/search/bfs', destino: true, busqueda: true, ciega: true },
+  { id: 'dfs', nombre: 'DFS (profundidad)', actividad: 'PI', ruta: '/search/dfs', destino: true, busqueda: true, ciega: true },
   { id: 'dijkstra', nombre: 'Dijkstra', actividad: 'A13', ruta: '/grafos/dijkstra', destino: true },
   { id: 'tsp', nombre: 'Agente viajero exacto', actividad: 'A13', ruta: '/grafos/tsp', destino: false },
   { id: 'tsp-voraz', nombre: 'Agente viajero voraz', actividad: 'A13', ruta: '/grafos/tsp-voraz', destino: false },
@@ -59,16 +61,16 @@ function normalizar(algoritmo, d) {
     return {
       id: algoritmo.id,
       algoritmo: d.algoritmo,
-      clase: 'Búsqueda informada',
+      clase: algoritmo.ciega ? 'Búsqueda ciega' : 'Búsqueda informada',
       complejidad: d['T(n)'].cota,
       solucion: d.solucion,
       ruta: d.ruta,
       costo: d.costo,
       nodos: d.nodos_visitados,
       tiempo_ms: d['T(n)'].tiempo_ms,
-      // la A12 mide memoria en nodos guardados, no en KB
-      memoria: `${d['S(n)'].max_nodos_en_memoria} nodos en memoria · ${d['S(n)'].cota}`,
-      memoria_kb: null,
+      // nodos guardados a la vez y, ademas, el pico en KB medido con tracemalloc
+      memoria: `${d['S(n)'].max_nodos_en_memoria} nodos en memoria · ${d['S(n)'].memoria_kb ?? '—'} KB · ${d['S(n)'].cota}`,
+      memoria_kb: d['S(n)'].memoria_kb ?? null,
       orden: d.orden_visita,
       heuristica: d.heuristica,
     }

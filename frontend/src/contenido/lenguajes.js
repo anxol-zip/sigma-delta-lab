@@ -13,6 +13,8 @@ export const lenguajes = {
   etiquetaSigma: 'Alfabeto Σ: letras permitidas (ej. a, b)',
   desactualizado: 'Cambiaste el autómata o las palabras después de evaluar: estos resultados son de la versión anterior. Pulsa «Evaluar cadenas» otra vez.',
   pasoAPaso: 'Paso a paso',
+  regex: 'Escribe un patrón con letras y los operadores | (o), * (cero o más), + (una o más), ? (opcional) y paréntesis. El laboratorio arma primero un AFN-ε con el método de Thompson y luego lo convierte en un AFD con la construcción de subconjuntos.',
+  regexResumen: (d) => `La expresión ${d.regex} se convirtió en un AFN-ε de ${d.estados_afn} estados y luego en un AFD de ${d.estados_afd} estados. Cada estado del AFD agrupa los estados del AFN-ε a los que se puede llegar con la misma palabra.`,
   errorCadena: 'Escribe al menos una letra en x y, si vas a juntar dos palabras, también en y.',
   errorTabla: 'Revisa la tabla: cada estado debe tener un objeto de símbolos y destinos. Carga un ejemplo para ver el formato.',
 }

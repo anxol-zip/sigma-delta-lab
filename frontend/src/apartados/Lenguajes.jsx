@@ -5,6 +5,7 @@
 //   Cadenas              -> GET  /cadenas/concatenar|unir|invertir|potencia
 //   OperacionesLenguaje  -> POST /lenguajes/union|interseccion|diferencia|concatenar|complemento|kleene
 //   Automatas            -> POST /afd/evaluar  o  POST /afn/evaluar
+//   ExpresionRegular     -> POST /regex/convertir (Regex -> AFN-ε -> AFD)
 
 import { useRef, useState } from 'react'
 import { enviar, obtener } from '../api'
@@ -415,6 +416,102 @@ function Automatas() {
   )
 }
 
+// ---------------------------------------------------------------------------
+// Expresion regular -> AFN-ε (Thompson) -> AFD (subconjuntos)
+// ---------------------------------------------------------------------------
+
+const EJEMPLOS_REGEX = ['(a|b)*abb', 'a+b?', '(ab)*', 'a(b|c)*']
+
+function ExpresionRegular() {
+  const [regex, setRegex] = useState('(a|b)*abb')
+  const [cadenas, setCadenas] = useState('abb, aabb, ab, babb, λ')
+  const [verIndice, setVerIndice] = useState(0)
+  const [verAfn, setVerAfn] = useState(false)
+  const llamada = useLlamada()
+  const tecnico = useModoTecnico()
+  const datos = llamada.datos
+
+  function convertir() {
+    setVerIndice(0)
+    llamada.ejecutar(() => enviar('/regex/convertir', { regex, cadenas: leerLista(cadenas) }))
+  }
+
+  // el AFD en el formato que entiende RecorridoAutomata (el mismo de /afd/evaluar)
+  const afd = datos && { ...datos.afd, tipo: 'AFD', resultados: datos.resultados }
+
+  return (
+    <Panel titulo="De expresión regular a autómata" actividad="Proyecto Integrador" endpoints={['POST /regex/convertir']}>
+      <p className="ayuda">{lenguajes.regex}</p>
+      <div className="campos">
+        <label>Expresión regular
+          <input className="mono" value={regex} onChange={(e) => setRegex(e.target.value)} />
+        </label>
+        <label>Ejemplos
+          <select value="" onChange={(e) => e.target.value && setRegex(e.target.value)}>
+            <option value="">Elige uno…</option>
+            {EJEMPLOS_REGEX.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="bloque">Cadenas a probar (separadas por coma, λ = vacía)
+        <input value={cadenas} onChange={(e) => setCadenas(e.target.value)} />
+      </label>
+      <div className="botones">
+        <button type="button" className="primario" onClick={convertir} disabled={!regex.trim() || llamada.cargando}>Convertir y probar</button>
+      </div>
+      <Estado cargando={llamada.cargando} error={llamada.error} />
+      {datos && (
+        <div className="columna">
+          <Explicacion>
+            <p>{lenguajes.regexResumen(datos)}</p>
+            {tecnico && <p className="mono">Posfija: {datos.posfija}</p>}
+          </Explicacion>
+          <div className="botones">
+            <button type="button" aria-pressed={!verAfn} className={!verAfn ? 'primario' : undefined} onClick={() => setVerAfn(false)}>AFD ({datos.estados_afd} estados)</button>
+            <button type="button" aria-pressed={verAfn} className={verAfn ? 'primario' : undefined} onClick={() => setVerAfn(true)}>AFN-ε de Thompson ({datos.estados_afn} estados)</button>
+          </div>
+          {verAfn ? (
+            <>
+              <DibujoAutomata tabla={datos.afn_e.tabla_transicion} inicial={datos.afn_e.estado_inicial} finales={datos.afn_e.estados_finales} />
+              <div className="tabla-scroll"><TablaTransicion tabla={datos.afn_e.tabla_transicion} inicial={datos.afn_e.estado_inicial} finales={datos.afn_e.estados_finales} /></div>
+              <details className="respuesta" open><summary>Cómo se armó (Thompson)</summary><ol>{datos.pasos_thompson.map((p, i) => <li key={i}>{p}</li>)}</ol></details>
+            </>
+          ) : (
+            <>
+              <div className="dos-columnas">
+                <TablaTransicion tabla={datos.afd.tabla_transicion} inicial={datos.afd.estado_inicial} finales={datos.afd.estados_finales} />
+                <div className="tabla-scroll"><table className="tabla">
+                  <caption>Cada estado del AFD es un conjunto de estados del AFN-ε</caption>
+                  <thead><tr><th scope="col">AFD</th><th scope="col">Estados del AFN-ε</th></tr></thead>
+                  <tbody>{Object.entries(datos.composicion_afd).map(([d, qs]) => <tr key={d}><th scope="row">{d}</th><td className="mono">{'{'}{qs.join(', ')}{'}'}</td></tr>)}</tbody>
+                </table></div>
+              </div>
+              <details className="respuesta"><summary>Cómo se armó (construcción de subconjuntos)</summary><ol>{datos.pasos_subconjuntos.map((p, i) => <li key={i} className="mono">{p}</li>)}</ol></details>
+              {afd.resultados.length > 0 && (
+                <>
+                  <div className="tabla-scroll"><table className="tabla">
+                    <caption>Cadenas en el AFD: {afd.resultados.filter((r) => r.aceptada).length} aceptadas, {afd.resultados.filter((r) => !r.aceptada).length} rechazadas</caption>
+                    <thead><tr><th scope="col">Cadena</th><th scope="col">Veredicto</th><th scope="col">Recorrido</th></tr></thead>
+                    <tbody>{afd.resultados.map((r, i) => (
+                      <tr key={i} className={verIndice === i ? 'seleccionada' : undefined}>
+                        <td className="mono">{r.cadena}</td>
+                        <td className={r.aceptada ? 'acepta' : 'rechaza'}>{r.aceptada ? '✓ Aceptada' : '✗ Rechazada'}</td>
+                        <td className="mono">{r.notacion_transicion.recorrido}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table></div>
+                  <RecorridoAutomata key={`${verIndice}-${JSON.stringify(datos)}`} datos={afd} indice={verIndice} onIndice={setVerIndice} />
+                </>
+              )}
+            </>
+          )}
+          <Respuesta datos={datos} />
+        </div>
+      )}
+    </Panel>
+  )
+}
+
 // Componente del apartado: texto introductorio y los tres paneles
 export default function ApartadoLenguajes() {
   return (
@@ -425,6 +522,7 @@ export default function ApartadoLenguajes() {
         <OperacionesLenguaje />
       </div>
       <Automatas />
+      <ExpresionRegular />
     </div>
   )
 }

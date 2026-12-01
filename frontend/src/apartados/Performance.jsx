@@ -3,7 +3,7 @@
 // distinto tamaño, y analisis de complejidad de un programa en Python (Actividad 11).
 //
 // Dos paneles:
-//   Comparativa  -> por cada tamaño n: POST /grafos/sintetico y luego los 5 algoritmos
+//   Comparativa  -> por cada tamaño n: POST /grafos/sintetico y luego los 7 algoritmos
 //                   sobre ese grafo; junta tiempos, nodos y memoria en graficas y tabla
 //   Complejidad  -> POST /complejidad/peor-caso o /mejor-caso con un archivo .py
 //
@@ -25,8 +25,8 @@ import { desempeno, resumirComparativa } from '../contenido/desempeno'
 
 // Tamaños disponibles. 15 es el maximo del agente viajero exacto (MAX_NODOS_TSP_EXACTO)
 const TAMANOS = [5, 8, 10, 12, 15]
-// la serie (color) de cada algoritmo en las graficas: .serie-1 ... .serie-5 en App.css
-const SERIE = { greedy: 1, star: 2, dijkstra: 3, tsp: 4, 'tsp-voraz': 5 }
+// la serie (color) de cada algoritmo en las graficas: .serie-1 ... .serie-7 en App.css
+const SERIE = { greedy: 1, star: 2, dijkstra: 3, tsp: 4, 'tsp-voraz': 5, bfs: 6, dfs: 7 }
 // nombre corto del front ("Agente viajero exacto") en vez del largo del backend
 // ("Agente viajero exacto (backtracking con poda)"), que se cortaba en las barras
 const nombreCorto = (f) => porId(f.id)?.nombre ?? f.algoritmo
@@ -148,7 +148,7 @@ function Comparativa() {
           <div className="rejilla">
             <Barras titulo="Tiempo de ejecución" unidad="ms" grupos={grupos('tiempo_ms')} logaritmica={logaritmica} />
             <Barras titulo="Nodos visitados / recorridos" unidad="nodos" grupos={grupos('nodos')} logaritmica={logaritmica} />
-            <Barras titulo="Pico de memoria (Actividad 13)" unidad="KB" grupos={grupos('memoria_kb', ['dijkstra', 'tsp', 'tsp-voraz'])} logaritmica={false} />
+            <Barras titulo="Pico de memoria (tracemalloc)" unidad="KB" grupos={grupos('memoria_kb')} logaritmica={false} />
             <div className="nota">
               <h4>Brecha del agente viajero voraz contra el exacto</h4>
               <ul>

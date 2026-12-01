@@ -12,7 +12,8 @@
 //       ├── Inicio               (Hero + accesos a los módulos)
 //       ├── apartados/Lenguajes.jsx    -> "Autómatas"
 //       ├── apartados/Logistica.jsx    -> "Path Finder"
-//       └── apartados/Performance.jsx  -> "Big-O"
+//       ├── apartados/Performance.jsx  -> "Big-O"
+//       └── apartados/DinamicaAzar.jsx -> "Dinámica y azar"
 //
 // Los apartados se quedan montados al cambiar de pestaña (solo se ocultan con el
 // atributo hidden). Si se desmontaran, React borraría su estado y el usuario perdería
@@ -23,6 +24,7 @@ import { obtener } from './api'
 import Lenguajes from './apartados/Lenguajes'
 import Logistica from './apartados/Logistica'
 import Performance from './apartados/Performance'
+import DinamicaAzar from './apartados/DinamicaAzar'
 import { ModoTecnicoContext, useModoTecnico } from './contextos/ModoTecnicoContext'
 import { bienvenida, interfaz } from './contenido/bienvenida'
 import Hero from './componentes/Hero'
@@ -36,6 +38,7 @@ const APARTADOS = [
   { id: 'lenguajes', titulo: 'Autómatas', componente: Lenguajes },
   { id: 'logistica', titulo: 'Path Finder', componente: Logistica },
   { id: 'performance', titulo: 'Big-O', componente: Performance },
+  { id: 'dinamica', titulo: 'Dinámica y azar', componente: DinamicaAzar },
 ]
 
 // Pregunta GET / al backend al abrir la página. Si no responde, ofrece reintentar en vez

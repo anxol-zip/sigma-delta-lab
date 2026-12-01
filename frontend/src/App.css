@@ -801,6 +801,8 @@ progress { accent-color: var(--lima); height: 10px; }
 .serie-3 { background: var(--s3); }
 .serie-4 { background: var(--s4); }
 .serie-5 { background: var(--s5); }
+.serie-6 { background: #ff9f6e; }
+.serie-7 { background: #9fb4ff; }
 
 /* ================= navegación entre módulos ================= */
 
@@ -876,4 +878,13 @@ progress { accent-color: var(--lima); height: 10px; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .trazo, .arista.en-ruta { stroke-dashoffset: 0; }
   .hero-texto > *, .hero-nota { opacity: 1; }
+}
+
+/* ================= Dinámica y azar ================= */
+/* la varilla cortada: un tramo por corte, el ancho proporcional a su largo */
+.varilla { display: flex; gap: 4px; height: 44px; }
+.varilla span {
+  display: grid; place-items: center; min-width: 32px; border-radius: 8px;
+  background: var(--ambar-tinta); border: 2px solid var(--ambar); color: var(--gis);
+  font: 700 0.95rem var(--mono);
 }

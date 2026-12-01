@@ -58,7 +58,7 @@ export default function Logistica() {
 
   // --- panel 3: lo que se muestra
   const [seleccion, setSeleccion] = useState(null)             // resultado dibujado en el grafo
-  const [comparacion, setComparacion] = useState([])           // renglones de "Comparar los 5"
+  const [comparacion, setComparacion] = useState([])           // renglones de "Comparar los 7"
 
   // el dibujo del grafo, para llevar la vista hasta él desde "Ver en el grafo"
   const dibujo = useRef(null)
@@ -111,7 +111,7 @@ export default function Logistica() {
     setSeleccion(r)
   }
 
-  // Corre los cinco algoritmos sobre el mismo grafo, uno tras otro. Si uno falla (p. ej.
+  // Corre todos los algoritmos sobre el mismo grafo, uno tras otro. Si uno falla (p. ej.
   // el agente viajero exacto con mas de 15 nodos), su error queda en su renglon y los
   // demas siguen.
   async function compararTodos() {
@@ -207,7 +207,7 @@ export default function Logistica() {
             <p className="ayuda">{algoritmo.destino ? (algoritmo.busqueda ? logistica.gps : logistica.comparacion) : logistica.viajero}</p>
             <div className="botones">
               <button type="button" className="primario" onClick={ejecutar} disabled={corrida.cargando || generacion.cargando}>Ejecutar {algoritmo.nombre}</button>
-              <button type="button" onClick={compararTodos} disabled={corrida.cargando || generacion.cargando}>Comparar los 5 algoritmos</button>
+              <button type="button" onClick={compararTodos} disabled={corrida.cargando || generacion.cargando}>Comparar los {ALGORITMOS.length} algoritmos</button>
             </div>
             <Estado cargando={corrida.cargando} error={corrida.error} />
           </Panel>
